@@ -86,3 +86,16 @@
 2026-11-25 17:36:05 [INFO] mvc.controllers.cerrar_sesion: Cierre de sesión: capitan@utectulancingo.edu.mx
 2026-11-27 14:51:30 [ERROR] mvc.models.auth_users: ERROR 100: supabase_url is required
 2026-11-27 15:38:28 [ERROR] mvc.models.auth_users: ERROR 100: supabase_url is required
+2026-11-30 13:54:54 [ERROR] mvc.models.auth_users: ERROR 100: supabase_url is required
+2026-11-30 13:55:19 [ERROR] mvc.models.auth_users: ERROR 100: supabase_url is required
+2026-11-30 13:55:19 [ERROR] mvc.models.auth_users: ERROR 101: 'AuthUsers' object has no attribute 'supabase'
+2026-11-30 13:57:36 [INFO] httpx: HTTP Request: POST https://diemdbvldpxkwwhmyoos.supabase.co/auth/v1/token?grant_type=password "HTTP/2 400 Bad Request"
+2026-11-30 13:57:36 [ERROR] mvc.models.auth_users: ERROR 101: Invalid login credentials
+2026-11-30 13:58:13 [INFO] httpx: HTTP Request: POST https://diemdbvldpxkwwhmyoos.supabase.co/auth/v1/token?grant_type=password "HTTP/2 400 Bad Request"
+2026-11-30 13:58:13 [ERROR] mvc.models.auth_users: ERROR 101: Invalid login credentials
+2026-11-30 13:59:39 [INFO] httpx: HTTP Request: POST https://diemdbvldpxkwwhmyoos.supabase.co/auth/v1/token?grant_type=password "HTTP/2 400 Bad Request"
+2026-11-30 13:59:39 [ERROR] mvc.models.auth_users: ERROR 101: Invalid login credentials
+2026-11-30 14:00:50 [INFO] httpx: HTTP Request: POST https://diemdbvldpxkwwhmyoos.supabase.co/auth/v1/token?grant_type=password "HTTP/2 400 Bad Request"
+2026-11-30 14:00:50 [ERROR] mvc.models.auth_users: ERROR 101: Invalid login credentials
+2026-11-30 15:29:58 [INFO] httpx: HTTP Request: POST https://diemdbvldpxkwwhmyoos.supabase.co/auth/v1/token?grant_type=password "HTTP/2 400 Bad Request"
+2026-11-30 15:29:58 [ERROR] mvc.models.auth_users: ERROR 101: Invalid login credentials
