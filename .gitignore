@@ -1,7 +1,6 @@
 *.pyc
-.env
-.venv
-.venv/
 __pycache__/
-sesiones/
+.venv
+.env
 temporal/
+sesiones/

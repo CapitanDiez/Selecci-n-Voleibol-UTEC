@@ -30,3 +30,10 @@ create table if not exists sesiones_abiertas (
 -- Guarda solo el nombre del archivo; la imagen vive en static/fotos/
 -- =========================
 alter table jugadores add column if not exists foto varchar(150) not null default 'default.png';
+
+-- =========================
+-- PERMISOS PARA LA APLICACIÓN
+-- En los proyectos nuevos de Supabase las tablas creadas por SQL no tienen permisos para la app
+-- =========================
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;

@@ -1,0 +1,47 @@
+$def with (datos, errores, mensaje)
+
+<section class="encabezado">
+    <h1>REGISTRAR COMPETENCIA</h1>
+    <span class="migas">Inicio › Partidos y torneos › Registrar competencia</span>
+</section>
+
+<section class="contenido sin-banner">
+    <article class="tarjeta datos angosta">
+        <h4>DATOS DE LA COMPETENCIA</h4>
+        <form class="formulario" method="POST" action="/registrar_competencia">
+            $if mensaje != "":
+                <div class="aviso">$mensaje</div>
+            $for error in errores:
+                <div class="error">$error</div>
+
+            <label for="nombre">Nombre *</label>
+            <input type="text" name="nombre" id="nombre" placeholder="Ej. Liga Municipal de Voleibol" value="$datos.get('nombre', '')" required>
+
+            <label>Tipo *</label>
+            <div class="opciones">
+                $for valor, texto in [('liga', 'Liga'), ('torneo', 'Torneo')]:
+                    $if datos.get('tipo', '') == valor:
+                        <label><input type="radio" name="tipo" value="$valor" checked required><span>$texto</span></label>
+                    $else:
+                        <label><input type="radio" name="tipo" value="$valor" required><span>$texto</span></label>
+            </div>
+
+            <div class="fila dos">
+                <div>
+                    <label for="fecha_inicio">Fecha de inicio *</label>
+                    <input type="date" name="fecha_inicio" id="fecha_inicio" value="$datos.get('fecha_inicio', '')" required>
+                </div>
+                <div>
+                    <label for="fecha_fin">Fecha de fin *</label>
+                    <input type="date" name="fecha_fin" id="fecha_fin" value="$datos.get('fecha_fin', '')" required>
+                </div>
+            </div>
+
+            <div class="acciones">
+                <small>* Campos obligatorios</small>
+                <a class="boton boton-blanco" href="/partidos">Regresar</a>
+                <button type="submit" class="boton boton-verde">Guardar</button>
+            </div>
+        </form>
+    </article>
+</section>

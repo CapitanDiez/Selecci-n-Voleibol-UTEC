@@ -18,17 +18,13 @@ $ nombre = sesion.get('nombre', '')
             </div>
             <div class="menu-titulo">MENU</div>
             <nav>
-                <a class="activo" href="/lista_jugadores">Jugadores</a>
-                $if rol == 'entrenador':
-                    <a href="#">Entrenamientos</a>
-                $if rol in ['entrenador', 'capitan']:
-                    <a href="#">Pase de lista</a>
-                $if rol == 'entrenador':
-                    <a href="#">Historial de asistencias</a>
-                $if rol in ['entrenador', 'capitan']:
-                    <a href="#">Partidos y torneos</a>
-                $if rol in ['entrenador', 'coordinacion']:
-                    <a href="#">Reportes</a>
+                $ ruta = web.ctx.path
+                $for enlace, texto, roles in [('/lista_jugadores', 'Jugadores', ['entrenador', 'capitan', 'coordinacion']), ('/entrenamientos', 'Entrenamientos', ['entrenador']), ('/pase_lista', 'Pase de lista', ['entrenador', 'capitan']), ('/historial_asistencias', 'Historial de asistencias', ['entrenador']), ('/partidos', 'Partidos y torneos', ['entrenador', 'capitan']), ('/reportes', 'Reportes', ['entrenador', 'coordinacion'])]:
+                    $if rol in roles:
+                        $if ruta.startswith(enlace) or (enlace == '/lista_jugadores' and (ruta.startswith('/insertar_jugador') or ruta.startswith('/cambiar_estado'))) or (enlace == '/partidos' and (ruta.startswith('/registrar_') or ruta.startswith('/disponibilidad') or ruta.startswith('/convocatoria'))) or (enlace == '/entrenamientos' and ruta.startswith('/cancelar_entrenamiento')):
+                            <a class="activo" href="$enlace">$texto</a>
+                        $else:
+                            <a href="$enlace">$texto</a>
             </nav>
             <a class="salir" href="/cerrar_sesion">Cerrar sesión</a>
         </aside>

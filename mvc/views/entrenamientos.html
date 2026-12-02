@@ -1,0 +1,111 @@
+$def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
+
+<section class="encabezado">
+    <h1>ENTRENAMIENTOS</h1>
+    <span class="migas">Inicio › Entrenamientos</span>
+</section>
+
+<section class="contenido sin-banner">
+    <div class="info">Cada semana el sistema <b>genera automáticamente</b> los 4 entrenamientos del horario fijo para cada rama (se crean al abrir esta pantalla o Pase de lista).</div>
+
+    $if mensaje != "":
+        <div class="aviso">$mensaje</div>
+    $for error in errores:
+        <div class="error">$error</div>
+
+    <div class="columnas-entrenamiento">
+        <article class="tarjeta">
+            <h4 class="titulo-azul">HORARIO FIJO SEMANAL</h4>
+            <div class="horario">
+                $for dia in horario:
+                    <div>
+                        <div class="dia">$dia['dia']</div>
+                        $if dia['texto'] == 'Sin entrenamiento':
+                            <div class="bloque vacio-bloque">Sin entrenamiento</div>
+                        $else:
+                            <div class="bloque"><b>$dia['texto']</b><small>Femenil y varonil</small></div>
+                    </div>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <h4 class="titulo-verde">ENTRENAMIENTO EXTRA</h4>
+            <form class="formulario" method="POST" action="/entrenamientos">
+                <label for="fecha">Fecha *</label>
+                <input type="date" name="fecha" id="fecha" value="$datos.get('fecha', '')" required>
+                <div class="fila dos">
+                    <div>
+                        <label for="hora_inicio">Hora inicio *</label>
+                        <input type="time" name="hora_inicio" id="hora_inicio" value="$datos.get('hora_inicio', '')" required>
+                    </div>
+                    <div>
+                        <label for="hora_fin">Hora fin *</label>
+                        <input type="time" name="hora_fin" id="hora_fin" value="$datos.get('hora_fin', '')" required>
+                    </div>
+                </div>
+                <label>Rama *</label>
+                <div class="opciones">
+                    $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil'), ('ambas', 'Ambas')]:
+                        $if datos.get('rama', 'ambas') == valor:
+                            <label><input type="radio" name="rama" value="$valor" checked><span>$texto</span></label>
+                        $else:
+                            <label><input type="radio" name="rama" value="$valor"><span>$texto</span></label>
+                </div>
+                <small class="nota">No se puede empalmar con otro entrenamiento de la misma rama.</small>
+                <button type="submit" class="boton boton-verde ancho">+ Crear entrenamiento</button>
+            </form>
+        </article>
+    </div>
+
+    <article class="tarjeta">
+        <div class="barra-tabla">
+            <h3>ESTA SEMANA · $titulo_semana.upper()</h3>
+            <div class="grupo">
+                $for valor, texto in [('todas', 'Todas'), ('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                    $if rama == valor:
+                        <a class="sel" href="/entrenamientos?rama=$valor">$texto</a>
+                    $else:
+                        <a href="/entrenamientos?rama=$valor">$texto</a>
+            </div>
+        </div>
+        <table class="tabla">
+            <thead>
+                <tr><th>DÍA</th><th>HORARIO</th><th>RAMA</th><th>TIPO</th><th>ESTADO</th><th></th></tr>
+            </thead>
+            <tbody>
+                $for fila in filas:
+                    <tr>
+                        <td><b>$fila['dia']</b></td>
+                        <td>$fila['horario']</td>
+                        <td>$fila['rama']</td>
+                        <td>
+                            $if fila['tipo'] == 'Fijo':
+                                <span class="etiqueta et-azul">Fijo</span>
+                            $else:
+                                <span class="etiqueta et-posible">Extra</span>
+                        </td>
+                        <td>
+                            $if fila['estado'] == 'Con asistencia':
+                                <span class="etiqueta et-activo">Con asistencia</span>
+                            $elif fila['estado'] == 'Hoy':
+                                <span class="etiqueta et-azul">Hoy</span>
+                            $elif fila['estado'] == 'Cancelado' or fila['estado'] == 'Sin pase de lista':
+                                <span class="etiqueta et-baja">$fila['estado']</span>
+                            $else:
+                                <span class="etiqueta et-posible">Programado</span>
+                        </td>
+                        <td class="derecha">
+                            $if fila['estado'] == 'Hoy' or fila['estado'] == 'Sin pase de lista':
+                                <a class="boton boton-verde chico" href="/pase_lista?rama=$fila['rama_valor']&entrenamiento=$fila['id_hash']">Pasar lista</a>
+                            $if fila['se_puede_cancelar']:
+                                <form method="POST" action="/cancelar_entrenamiento/$fila['id_hash']" class="en-linea">
+                                    <button type="submit" class="enlace texto-rojo">Cancelar</button>
+                                </form>
+                        </td>
+                    </tr>
+            </tbody>
+        </table>
+        $if filas == []:
+            <p class="vacio">No hay entrenamientos esta semana.</p>
+    </article>
+</section>

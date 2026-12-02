@@ -7,6 +7,16 @@ from mvc.controllers.index import Index
 from mvc.controllers.lista_jugadores import ListaJugadores
 from mvc.controllers.insertar_jugador import InsertarJugador
 from mvc.controllers.cambiar_estado_jugador import CambiarEstadoJugador
+from mvc.controllers.entrenamientos import Entrenamientos
+from mvc.controllers.cancelar_entrenamiento import CancelarEntrenamiento
+from mvc.controllers.pase_lista import PaseLista
+from mvc.controllers.historial_asistencias import HistorialAsistencias
+from mvc.controllers.partidos import Partidos
+from mvc.controllers.registrar_competencia import RegistrarCompetencia
+from mvc.controllers.registrar_partido import RegistrarPartido
+from mvc.controllers.disponibilidad import Disponibilidad
+from mvc.controllers.convocatoria import Convocatoria
+from mvc.controllers.reportes import Reportes
 
 logging.basicConfig(
     filename="aplicacion.log",
@@ -25,6 +35,16 @@ urls = (
     '/lista_jugadores', 'ListaJugadores',
     '/insertar_jugador', 'InsertarJugador',
     '/cambiar_estado_jugador/(.*)', 'CambiarEstadoJugador',
+    '/entrenamientos', 'Entrenamientos',
+    '/cancelar_entrenamiento/(.*)', 'CancelarEntrenamiento',
+    '/pase_lista', 'PaseLista',
+    '/historial_asistencias', 'HistorialAsistencias',
+    '/partidos', 'Partidos',
+    '/registrar_competencia', 'RegistrarCompetencia',
+    '/registrar_partido', 'RegistrarPartido',
+    '/disponibilidad/(.*)', 'Disponibilidad',
+    '/convocatoria/(.*)', 'Convocatoria',
+    '/reportes', 'Reportes',
 )
 
 app = web.application(urls, globals())

@@ -1,0 +1,59 @@
+$def with (vista)
+
+<section class="encabezado">
+    <h1>CONVOCATORIA</h1>
+    <span class="migas">Inicio › Partidos y torneos › Convocatoria</span>
+</section>
+
+<section class="contenido sin-banner">
+    $if vista['mensaje'] != "":
+        <div class="aviso">$vista['mensaje']</div>
+    $for error in vista['errores']:
+        <div class="error">$error</div>
+
+    $if vista['competencia'] is None:
+        <article class="tarjeta mensaje">
+            <h2>Torneo no encontrado</h2>
+            <a class="boton boton-blanco" href="/partidos">Regresar</a>
+        </article>
+    $else:
+        <article class="tarjeta datos angosta">
+            <h4>$vista['competencia']['nombre'].upper()</h4>
+            <form id="form-convocatoria" class="formulario" method="POST" action="/convocatoria/$vista['id_hash']" data-maximo="$vista['maximo']">
+                <input type="hidden" name="rama" value="$vista['rama']">
+                <div class="fila-texto">
+                    <span>$vista['competencia']['fechas'] · Rama $vista['rama']</span>
+                    <b class="verde"><span id="conteo-convocados">$vista['marcados']</span> / $vista['maximo']</b>
+                </div>
+                <div class="grupo">
+                    $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                        $if vista['rama'] == valor:
+                            <a class="sel" href="/convocatoria/$vista['id_hash']?rama=$valor">$texto</a>
+                        $else:
+                            <a href="/convocatoria/$vista['id_hash']?rama=$valor">$texto</a>
+                </div>
+                <table class="tabla">
+                    <thead><tr><th></th><th>JUGADOR</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
+                    <tbody>
+                        $for j in vista['jugadores']:
+                            <tr>
+                                <td>
+                                    $if j['marcado']:
+                                        <input type="checkbox" class="convocado" name="jugadores" value="$j['id']" checked>
+                                    $else:
+                                        <input type="checkbox" class="convocado" name="jugadores" value="$j['id']">
+                                </td>
+                                <td><b>$j['nombre']</b></td>
+                                <td>$j['posicion']</td>
+                                <td class="numero">#$j['numero']</td>
+                            </tr>
+                    </tbody>
+                </table>
+                <div class="acciones">
+                    <small>Máximo $vista['maximo'] jugadores activos de la misma rama.</small>
+                    <a class="boton boton-blanco" href="/partidos?rama=$vista['rama']">Regresar</a>
+                    <button type="submit" class="boton boton-verde">Guardar convocatoria</button>
+                </div>
+            </form>
+        </article>
+</section>
