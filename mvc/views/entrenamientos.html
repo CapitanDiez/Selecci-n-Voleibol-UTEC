@@ -30,18 +30,9 @@ $def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
         <article class="tarjeta">
             <h4 class="titulo-verde">ENTRENAMIENTO EXTRA</h4>
             <form class="formulario" method="POST" action="/entrenamientos">
-                <label for="fecha">Fecha *</label>
+                <label for="fecha">Fecha (solo sábado) *</label>
                 <input type="date" name="fecha" id="fecha" value="$datos.get('fecha', '')" required>
-                <div class="fila dos">
-                    <div>
-                        <label for="hora_inicio">Hora inicio *</label>
-                        <input type="time" name="hora_inicio" id="hora_inicio" min="08:00" max="20:00" value="$datos.get('hora_inicio', '')" required>
-                    </div>
-                    <div>
-                        <label for="hora_fin">Hora fin *</label>
-                        <input type="time" name="hora_fin" id="hora_fin" min="08:00" max="20:00" value="$datos.get('hora_fin', '')" required>
-                    </div>
-                </div>
+                <small class="nota">Horario fijo: sábado, 13:00–16:00. No se puede modificar.</small>
                 <label>Rama *</label>
                 <div class="opciones">
                     $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil'), ('ambas', 'Ambas')]:

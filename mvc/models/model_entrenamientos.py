@@ -14,6 +14,11 @@ HORARIO_FIJO: list[dict[str, Any]] = [
     {"dia": 4, "inicio": "08:30", "fin": "10:30"},
 ]
 
+# Entrenamientos extra: solo los sábados de 13:00 a 16:00.
+DIA_EXTRA = 5  # date.weekday(): lunes=0, sábado=5
+HORA_EXTRA_INICIO = "13:00"
+HORA_EXTRA_FIN = "16:00"
+
 RAMAS: list[str] = ["femenil", "varonil"]
 
 
