@@ -3,7 +3,13 @@ import logging
 from datetime import timedelta
 from typing import Any
 from mvc.models.auth_users import AuthUsers
-from mvc.models.model_entrenamientos import ModelEntrenamientos, HORARIO_FIJO
+from mvc.models.model_entrenamientos import (
+    ModelEntrenamientos,
+    HORARIO_FIJO,
+    DIA_EXTRA,
+    HORA_EXTRA_INICIO,
+    HORA_EXTRA_FIN,
+)
 from mvc.models.model_asistencias import ModelAsistencias
 from mvc.models.model_base import hoy, lunesDeSemana, aFecha, fechaConDia, hora, DIAS, MESES_LARGOS
 
@@ -97,21 +103,21 @@ class Entrenamientos:
         if not auth_users.tieneRol(ROLES):
             return render.sin_permiso()  # type: ignore
 
-        formulario = web.input(fecha="", hora_inicio="", hora_fin="", rama="")
+        formulario = web.input(fecha="", rama="")
         datos = {
             "fecha": formulario.fecha.strip(),
-            "hora_inicio": formulario.hora_inicio.strip(),
-            "hora_fin": formulario.hora_fin.strip(),
+            "hora_inicio": HORA_EXTRA_INICIO,
+            "hora_fin": HORA_EXTRA_FIN,
             "rama": formulario.rama.strip(),
         }
         errores: list[str] = []
 
         try:
             fecha = aFecha(datos["fecha"])
-            if fecha is None or datos["hora_inicio"] == "" or datos["hora_fin"] == "" or datos["rama"] == "":
+            if fecha is None or datos["rama"] == "":
                 errores.append("Completa todos los campos marcados con *.")
-            elif datos["hora_fin"] <= datos["hora_inicio"]:
-                errores.append("La hora de fin debe ser después de la hora de inicio.")
+            elif fecha.weekday() != DIA_EXTRA:
+                errores.append("Los entrenamientos extra solo se programan los sábados.")
             elif fecha < hoy():
                 errores.append("No se puede programar un entrenamiento en una fecha que ya pasó.")
 
