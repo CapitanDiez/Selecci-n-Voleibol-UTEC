@@ -110,6 +110,8 @@ class Entrenamientos:
             fecha = aFecha(datos["fecha"])
             if fecha is None or datos["hora_inicio"] == "" or datos["hora_fin"] == "" or datos["rama"] == "":
                 errores.append("Completa todos los campos marcados con *.")
+            elif datos["hora_inicio"] < "08:00" or datos["hora_fin"] > "20:00":
+                errores.append("El horario permitido es de 08:00 a 20:00.")
             elif datos["hora_fin"] <= datos["hora_inicio"]:
                 errores.append("La hora de fin debe ser después de la hora de inicio.")
             elif fecha < hoy():

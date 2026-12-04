@@ -35,11 +35,11 @@ $def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
                 <div class="fila dos">
                     <div>
                         <label for="hora_inicio">Hora inicio *</label>
-                        <input type="time" name="hora_inicio" id="hora_inicio" value="$datos.get('hora_inicio', '')" required>
+                        <input type="time" name="hora_inicio" id="hora_inicio" min="08:00" max="20:00" value="$datos.get('hora_inicio', '')" required>
                     </div>
                     <div>
                         <label for="hora_fin">Hora fin *</label>
-                        <input type="time" name="hora_fin" id="hora_fin" value="$datos.get('hora_fin', '')" required>
+                        <input type="time" name="hora_fin" id="hora_fin" min="08:00" max="20:00" value="$datos.get('hora_fin', '')" required>
                     </div>
                 </div>
                 <label>Rama *</label>
