@@ -6,8 +6,7 @@ $def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
 </section>
 
 <section class="contenido sin-banner">
-    <div class="info">Cada semana el sistema <b>genera automáticamente</b> los 4 entrenamientos del horario fijo para cada rama (se crean al abrir esta pantalla o Pase de lista).</div>
-
+   
     $if mensaje != "":
         <div class="aviso">$mensaje</div>
     $for error in errores:
