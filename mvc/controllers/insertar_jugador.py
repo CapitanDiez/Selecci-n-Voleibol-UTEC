@@ -15,10 +15,16 @@ CARRERAS: list[str] = [
     "TI e Innovación Digital",
     "Mecatrónica",
     "Contaduría",
-    "Administración",
-    "Turismo",
-    "Mantenimiento Industrial",
     "Energías Renovables",
+    "Enfermería",
+    "Médico Cirujano Partero",
+    "Ingeniería Industrial",
+    "Terapia Física",
+    "Diseño Digital",
+    "Mercadotecnia",
+    "Nanotecnología",
+    "Criminalística y Ciencias Forenses",
+    "Salud Reproductiva y Partería",
 ]
 
 POSICIONES: list[tuple[str, str]] = [
