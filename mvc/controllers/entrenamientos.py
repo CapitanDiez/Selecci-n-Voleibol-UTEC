@@ -25,12 +25,15 @@ ROLES = ["entrenador"]
 def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: dict[str, str]):
     """Arma la pantalla de Entrenamientos (la usan Entrenamientos y CancelarEntrenamiento)."""
     filas: list[dict[str, Any]] = []
+    extras_sabado: list[dict[str, Any]] = []
     titulo_semana = ""
+    titulo_sabado = ""
     horario: list[dict[str, str]] = []
     try:
         model_entrenamientos = ModelEntrenamientos()
         lunes = lunesDeSemana(hoy())
         domingo = lunes + timedelta(days=6)
+        sabado = lunes + timedelta(days=DIA_EXTRA)
 
         # RF-15: crea los entrenamientos fijos de la semana si todavía no existen
         model_entrenamientos.generarSemana(lunes)
@@ -44,6 +47,7 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
             horario.append({"dia": DIAS[dia].upper(), "texto": texto})
 
         titulo_semana = f"{lunes.day} al {domingo.day} de {MESES_LARGOS[domingo.month - 1]}"
+        titulo_sabado = fechaConDia(sabado.isoformat())
 
         entrenamientos = model_entrenamientos.obtenerEntrenamientos(lunes.isoformat(), domingo.isoformat())
         asistencias = ModelAsistencias().obtenerAsistencias()
@@ -66,7 +70,7 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
                 estado = "Sin pase de lista"
             else:
                 estado = "Programado"
-            filas.append({
+            fila = {
                 "dia": fechaConDia(e["fecha"]),
                 "horario": f"{hora(e['hora_inicio'])} – {hora(e['hora_fin'])}",
                 "rama": e["rama"].capitalize(),
@@ -75,12 +79,17 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
                 "rama_valor": e["rama"],
                 "id_hash": model_entrenamientos.generarHash(e["id"]),
                 "se_puede_cancelar": e["tipo"] == "extra" and estado == "Programado",
-            })
+            }
+            filas.append(fila)
+            if e["tipo"] == "extra" and fecha == sabado:
+                extras_sabado.append(fila)
     except Exception as error:
         logger.error("ERROR 511: %s", error)
         print(f"ERROR 511: {str(error)}")
 
-    return render.entrenamientos(horario, filas, titulo_semana, rama, mensaje, errores, datos)  # type: ignore
+    return render.entrenamientos(
+        horario, titulo_sabado, extras_sabado, filas, titulo_semana, rama, mensaje, errores, datos
+    )  # type: ignore
 
 
 class Entrenamientos:

@@ -1,4 +1,4 @@
-$def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
+$def with (horario, titulo_sabado, extras_sabado, filas, titulo_semana, rama, mensaje, errores, datos)
 
 <section class="encabezado">
     <h1>ENTRENAMIENTOS</h1>
@@ -46,6 +46,30 @@ $def with (horario, filas, titulo_semana, rama, mensaje, errores, datos)
             </form>
         </article>
     </div>
+
+    <article class="tarjeta">
+        <h4 class="titulo-azul">ENTRENAMIENTOS EXTRA · $titulo_sabado.upper()</h4>
+        $if extras_sabado:
+            <div class="extras-sabado">
+                $for extra in extras_sabado:
+                    <div class="extra-sabado">
+                        <div class="extra-sabado-datos">
+                            <b>$extra['horario']</b>
+                            <small>$extra['rama']</small>
+                        </div>
+                        $if extra['estado'] == 'Cancelado' or extra['estado'] == 'Sin pase de lista':
+                            <span class="etiqueta et-baja">$extra['estado']</span>
+                        $elif extra['estado'] == 'Con asistencia':
+                            <span class="etiqueta et-activo">$extra['estado']</span>
+                        $elif extra['estado'] == 'Hoy':
+                            <span class="etiqueta et-azul">$extra['estado']</span>
+                        $else:
+                            <span class="etiqueta et-posible">$extra['estado']</span>
+                    </div>
+            </div>
+        $else:
+            <p class="vacio">No hay entrenamientos extra para este sábado.</p>
+    </article>
 
     <article class="tarjeta">
         <div class="barra-tabla">

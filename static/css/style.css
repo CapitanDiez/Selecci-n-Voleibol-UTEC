@@ -161,6 +161,10 @@ a { color: inherit; text-decoration: none; }
 .bloque { background: #e7f6e1; border-left: 4px solid var(--verde); border-radius: 4px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 .bloque small { color: #6b7090; font-size: 12px; margin-top: 4px; }
 .vacio-bloque { background: #ffffff; border: 1px dashed var(--borde); color: var(--gris); font-size: 13px; }
+.extras-sabado { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 20px; }
+.extra-sabado { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 14px 16px; background: #e7f6e1; border-left: 4px solid var(--verde); border-radius: 4px; }
+.extra-sabado-datos { display: flex; flex-direction: column; gap: 4px; }
+.extra-sabado-datos small { color: #6b7090; }
 .opciones { display: flex; border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
 .opciones label { flex: 1; margin: 0; }
 .opciones input { display: none; }
