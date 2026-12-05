@@ -1,3 +1,19 @@
+// Inicio de sesión: alterna la visibilidad de la contraseña sin salir del campo.
+document.addEventListener("DOMContentLoaded", function () {
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("password-toggle");
+    if (!password || !toggle) {
+        return;
+    }
+    toggle.addEventListener("click", function () {
+        const mostrar = password.type === "password";
+        password.type = mostrar ? "text" : "password";
+        toggle.classList.toggle("is-visible", mostrar);
+        toggle.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+        toggle.setAttribute("aria-pressed", String(mostrar));
+    });
+});
+
 // Gestor de Voleibol - JavaScript vanilla
 
 // Vista previa de la tarjeta en Agregar jugador

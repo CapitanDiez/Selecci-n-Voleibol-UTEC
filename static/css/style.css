@@ -115,6 +115,16 @@ a { color: inherit; text-decoration: none; }
 .acciones { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .acciones small { color: #6b7090; margin-right: auto; }
 
+/* Ojo para alternar la visibilidad de la contraseña */
+.password-wrap { position: relative; width: 100%; }
+.password-wrap input { padding-right: 48px; }
+.password-toggle { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6b7090; cursor: pointer; }
+.password-toggle:hover { background: #f0f1f7; color: var(--azul); }
+.password-toggle:focus-visible { outline: 2px solid var(--azul-boton); outline-offset: 1px; }
+.password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.password-toggle .ojo-linea { display: block; }
+.password-toggle.is-visible .ojo-linea { display: none; }
+
 /* ===== Login ===== */
 .login { display: grid; grid-template-columns: 620px 1fr; min-height: 100vh; }
 .login-panel { background: linear-gradient(160deg, #233a5e, #2a4d6e); color: #ffffff; padding: 60px; display: flex; flex-direction: column; }
