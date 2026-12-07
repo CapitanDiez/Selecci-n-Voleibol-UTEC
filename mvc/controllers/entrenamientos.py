@@ -78,7 +78,8 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
                 "estado": estado,
                 "rama_valor": e["rama"],
                 "id_hash": model_entrenamientos.generarHash(e["id"]),
-                "se_puede_cancelar": e["tipo"] == "extra" and estado == "Programado",
+                # Fijos y extras se pueden cancelar mientras no tengan pase de lista
+                "se_puede_cancelar": estado in ["Programado", "Hoy", "Sin pase de lista"],
             }
             filas.append(fila)
             if e["tipo"] == "extra" and fecha == sabado:

@@ -97,11 +97,20 @@ $def with (vista)
                 </table>
                 $if vista['jugadores'] == []:
                     <p class="vacio">No hay jugadores activos en esta rama.</p>
+                    <div class="pie-tabla">
+                        <small></small>
+                        <a class="boton boton-blanco" href="/entrenamientos">Regresar a entrenamientos</a>
+                    </div>
                 $elif not vista['registrado']:
                     <div class="pie-tabla">
                         <small id="marcados-texto">Marca a cada jugador antes de guardar.</small>
-                        <a class="boton boton-blanco" href="/pase_lista?rama=$vista['rama']">Cancelar</a>
+                        <a class="boton boton-blanco" href="/entrenamientos">Cancelar</a>
                         <button type="submit" class="boton boton-verde">Guardar asistencia</button>
+                    </div>
+                $else:
+                    <div class="pie-tabla">
+                        <small>Asistencia registrada.</small>
+                        <a class="boton boton-verde" href="/entrenamientos">Regresar a entrenamientos</a>
                     </div>
             </form>
         </article>

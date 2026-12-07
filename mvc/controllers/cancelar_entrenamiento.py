@@ -13,7 +13,7 @@ ROLES = ["entrenador"]
 
 
 class CancelarEntrenamiento:
-    """Cancela un entrenamiento extra (no se borra, cambia a 'cancelado')."""
+    """Cancela un entrenamiento fijo o extra (no se borra, cambia a 'cancelado')."""
 
     def POST(self, id_hash: str):
         auth_users = AuthUsers()
@@ -26,7 +26,7 @@ class CancelarEntrenamiento:
             model_entrenamientos = ModelEntrenamientos()
             # Si el HASH fue alterado, buscarEntrenamiento regresa []
             entrenamiento = model_entrenamientos.buscarEntrenamiento(id_hash)
-            if entrenamiento == [] or entrenamiento[0]["tipo"] != "extra":
+            if entrenamiento == [] or entrenamiento[0]["estado"] != "programado":
                 return mostrarEntrenamientos("todas", "", ["Entrenamiento no encontrado."], {})
             model_entrenamientos.cancelarEntrenamiento(id_hash)
             logger.info("Entrenamiento %s cancelado", id_hash.split(":")[0])
