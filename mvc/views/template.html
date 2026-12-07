@@ -8,27 +8,23 @@ $ nombre = sesion.get('nombre', '')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestor de Voleibol - UTEC</title>
-        <link rel="stylesheet" href="/static/css/style.css">
+        <link rel="stylesheet" href="/static/css/style.css?v=20261204-password-eye">
     </head>
     <body>
         <aside class="menu">
             <div class="logo">
-                <div class="logo-caja">LOGO</div>
+                <div class="logo-caja"><img src="/static/img/logo-utec.png" alt="Escudo de la Universidad Tecnológica de Tulancingo" width="58" height="58"></div>
                 <div class="logo-texto"><b>UTEC</b><span>Voleibol</span></div>
             </div>
             <div class="menu-titulo">MENU</div>
             <nav>
-                <a class="activo" href="/lista_jugadores">Jugadores</a>
-                $if rol == 'entrenador':
-                    <a href="#">Entrenamientos</a>
-                $if rol in ['entrenador', 'capitan']:
-                    <a href="#">Pase de lista</a>
-                $if rol == 'entrenador':
-                    <a href="#">Historial de asistencias</a>
-                $if rol in ['entrenador', 'capitan']:
-                    <a href="#">Partidos y torneos</a>
-                $if rol in ['entrenador', 'coordinacion']:
-                    <a href="#">Reportes</a>
+                $ ruta = web.ctx.path
+                $for enlace, texto, roles in [('/lista_jugadores', 'Jugadores', ['entrenador', 'capitan', 'coordinacion']), ('/entrenamientos', 'Entrenamientos', ['entrenador']), ('/pase_lista', 'Pase de lista', ['entrenador', 'capitan']), ('/historial_asistencias', 'Historial de asistencias', ['entrenador']), ('/partidos', 'Partidos y torneos', ['entrenador', 'capitan']), ('/reportes', 'Reportes', ['entrenador', 'coordinacion'])]:
+                    $if rol in roles:
+                        $if ruta.startswith(enlace) or (enlace == '/lista_jugadores' and (ruta.startswith('/insertar_jugador') or ruta.startswith('/cambiar_estado'))) or (enlace == '/partidos' and (ruta.startswith('/registrar_') or ruta.startswith('/disponibilidad') or ruta.startswith('/convocatoria'))) or (enlace == '/entrenamientos' and ruta.startswith('/cancelar_entrenamiento')):
+                            <a class="activo" href="$enlace">$texto</a>
+                        $else:
+                            <a href="$enlace">$texto</a>
             </nav>
             <a class="salir" href="/cerrar_sesion">Cerrar sesión</a>
         </aside>
@@ -49,6 +45,6 @@ $ nombre = sesion.get('nombre', '')
             <span>Gestor de Voleibol · <b>UTec Tulancingo</b></span>
         </footer>
 
-        <script src="/static/js/script.js"></script>
+        <script src="/static/js/script.js?v=20261204-password-eye"></script>
     </body>
 </html>

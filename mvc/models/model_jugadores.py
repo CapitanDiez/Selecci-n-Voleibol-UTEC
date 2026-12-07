@@ -1,58 +1,14 @@
-import os
-from supabase import create_client, Client
-from dotenv import load_dotenv
-import hashlib
-import hmac
 from typing import Any, cast
 import logging
-
-# Lee las variables de entorno
-load_dotenv()
+from mvc.models.model_base import ModelBase
 
 # Configura el sistema de logging
 logger = logging.getLogger(__name__)
 
-# Clave para firmar los id en la URL (RTT05). Nota: no es la mejor opción tenerla aquí
-CLAVE_SECRETA = b"voleibol_utec"
 
-
-class ModelJugadores:
-    """Gestión de jugadores (RF-02, RF-11, RF-12) y asistencias (RF-06, RF-13)."""
-
-    def __init__(self) -> None:
-        try:
-            self.supabase: Client = create_client(
-                os.environ.get("SUPABASE_URL", ""),
-                os.environ.get("SUPABASE_KEY", "")
-            )
-        except Exception as error:
-            logger.error("ERROR 200: %s", error)
-            print(f"ERROR 200: {str(error)}")
-
-    def generarHash(self, id: int) -> str:
-        """RNT02: regresa 'id:firma' con HMAC-SHA256."""
-        try:
-            mensaje = str(id).encode("utf-8")
-            firma = hmac.new(CLAVE_SECRETA, mensaje, hashlib.sha256).hexdigest()
-            return f"{id}:{firma}"
-        except Exception as error:
-            logger.error("ERROR 201: %s", error)
-            print(f"ERROR 201: {str(error)}")
-            return ""
-
-    def validarHash(self, hash_a_validar: str) -> int | None:
-        """RNT02: si la firma es correcta regresa el id; si fue alterada regresa None."""
-        try:
-            id_str, sep, _ = hash_a_validar.partition(":")
-            if sep and id_str.isdigit():
-                esperado = self.generarHash(int(id_str))
-                if hmac.compare_digest(esperado, hash_a_validar):
-                    return int(id_str)
-            return None
-        except Exception as error:
-            logger.error("ERROR 202: %s", error)
-            print(f"ERROR 202: {str(error)}")
-            return None
+class ModelJugadores(ModelBase):
+    """Gestión de jugadores (RF-02, RF-11, RF-12) y asistencias (RF-06, RF-13).
+    La conexión a Supabase y generarHash/validarHash vienen de ModelBase."""
 
     def obtenerJugadores(self) -> list[dict[str, Any]]:
         try:
@@ -62,6 +18,17 @@ class ModelJugadores:
         except Exception as error:
             logger.error("ERROR 203: %s", error)
             print(f"ERROR 203: {str(error)}")
+            return []
+
+    def obtenerActivos(self, rama: str) -> list[dict[str, Any]]:
+        """RF-03: solo jugadores con estado 'activo' de una rama."""
+        try:
+            # SELECT * FROM jugadores WHERE rama = ? AND estado = 'activo' ORDER BY nombre;
+            response = self.supabase.table("jugadores").select("*").eq("rama", rama).eq("estado", "activo").order("nombre").execute()
+            return cast(list[dict[str, Any]], response.data or [])
+        except Exception as error:
+            logger.error("ERROR 210: %s", error)
+            print(f"ERROR 210: {str(error)}")
             return []
 
     def buscarJugador(self, id_hash: str) -> list[dict[str, Any]]:

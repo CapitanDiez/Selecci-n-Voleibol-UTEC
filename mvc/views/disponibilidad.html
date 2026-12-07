@@ -1,0 +1,52 @@
+$def with (vista)
+
+<section class="encabezado">
+    <h1>DISPONIBILIDAD</h1>
+    <span class="migas">Inicio › Partidos y torneos › Disponibilidad</span>
+</section>
+
+<section class="contenido sin-banner">
+    $if vista['mensaje'] != "":
+        <div class="aviso">$vista['mensaje']</div>
+    $for error in vista['errores']:
+        <div class="error">$error</div>
+
+    $if vista['partido'] is None:
+        <article class="tarjeta mensaje">
+            <h2>Partido no encontrado</h2>
+            <a class="boton boton-blanco" href="/partidos">Regresar</a>
+        </article>
+    $else:
+        <article class="tarjeta datos angosta">
+            <h4>$vista['partido']['titulo'].upper()</h4>
+            <form class="formulario" method="POST" action="/disponibilidad/$vista['id_hash']">
+                <p><b>$vista['partido']['fecha']</b> · Rama $vista['partido']['rama']</p>
+                <p class="gris">Cambios permitidos hasta el $vista['partido']['limite'].</p>
+                <table class="tabla">
+                    <thead><tr><th>JUGADOR</th><th>NÚM.</th><th>¿PUEDE ASISTIR?</th></tr></thead>
+                    <tbody>
+                        $for j in vista['jugadores']:
+                            <tr>
+                                <td><b>$j['nombre']</b></td>
+                                <td class="numero">#$j['numero']</td>
+                                <td>
+                                    <div class="marcas">
+                                        $for valor, texto in [('si', 'Puede'), ('no', 'No puede')]:
+                                            $if j['valor'] == valor:
+                                                <label class="marca $valor"><input type="radio" name="puede_$j['id']" value="$valor" checked><span>$texto</span></label>
+                                            $else:
+                                                <label class="marca $valor"><input type="radio" name="puede_$j['id']" value="$valor"><span>$texto</span></label>
+                                    </div>
+                                </td>
+                            </tr>
+                    </tbody>
+                </table>
+                <div class="acciones">
+                    <small>Los que no marques quedan "Sin respuesta".</small>
+                    <a class="boton boton-blanco" href="/partidos?rama=$vista['partido']['rama']">Regresar</a>
+                    $if vista['partido']['abierta']:
+                        <button type="submit" class="boton boton-verde">Guardar disponibilidad</button>
+                </div>
+            </form>
+        </article>
+</section>

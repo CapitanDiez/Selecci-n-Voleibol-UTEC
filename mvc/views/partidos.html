@@ -1,0 +1,117 @@
+$def with (vista, rama)
+$ rol = web.config.sesion.get('rol', '')
+
+<section class="encabezado">
+    <h1>PARTIDOS Y TORNEOS</h1>
+    <span class="migas">Inicio › Partidos y torneos</span>
+</section>
+
+<section class="contenido sin-banner">
+    <div class="barra-acciones">
+        <span>Rama</span>
+        <div class="grupo">
+            $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                $if rama == valor:
+                    <a class="sel" href="/partidos?rama=$valor">$texto</a>
+                $else:
+                    <a href="/partidos?rama=$valor">$texto</a>
+        </div>
+        $if rol == 'entrenador':
+            <a class="boton boton-blanco derecha-auto" href="/registrar_competencia">Registrar competencia</a>
+            <a class="boton boton-verde" href="/registrar_partido">+ Registrar partido</a>
+    </div>
+
+    <div class="competencias">
+        $for c in vista['competencias']:
+            <article class="tarjeta">
+                $if c['tipo'] == 'liga':
+                    <h4 class="titulo-azul">$c['nombre']</h4>
+                    <div class="competencia-cuerpo">
+                        <div>
+                            <span class="etiqueta et-azul">Liga</span>
+                            <span class="etiqueta et-activo">$c['estado']</span>
+                            <p class="gris">$c['fechas']</p>
+                            $if c['proximo'] != '':
+                                <p class="azul"><b>$c['proximo']</b></p>
+                        </div>
+                        <div class="marcador"><b class="verde">$c['ganados']</b><small>GANADOS</small></div>
+                        <div class="marcador"><b class="texto-rojo">$c['perdidos']</b><small>PERDIDOS</small></div>
+                    </div>
+                $else:
+                    <h4 class="titulo-verde">$c['nombre']</h4>
+                    <div class="competencia-cuerpo columna">
+                        <div>
+                            <span class="etiqueta et-azul">Torneo</span>
+                            <span class="etiqueta et-posible">$c['fechas']</span>
+                            <span class="etiqueta et-activo">$c['estado']</span>
+                        </div>
+                        <div class="fila-texto"><span>Convocatoria rama $rama</span><b class="verde">$c['convocados'] / $c['maximo']</b></div>
+                        <span class="barra-asist larga"><span style="width: $c['porcentaje']%;"></span></span>
+                        <div class="fila-texto">
+                            <small class="gris">Máximo 12 jugadores activos de la misma rama · $c['ganados'] ganados, $c['perdidos'] perdidos</small>
+                            $if rol == 'entrenador':
+                                <a class="boton boton-blanco chico" href="/convocatoria/$c['id_hash']?rama=$rama">Editar convocatoria</a>
+                        </div>
+                    </div>
+            </article>
+        $if vista['competencias'] == []:
+            <article class="tarjeta"><p class="vacio">No hay competencias registradas.</p></article>
+    </div>
+
+    <div class="columnas-partidos">
+        <article class="tarjeta">
+            <h3 class="titulo-tabla">RESULTADOS DE LA TEMPORADA · RAMA $rama.upper()</h3>
+            <table class="tabla">
+                <thead>
+                    <tr><th>FECHA</th><th>COMPETENCIA</th><th>RIVAL</th><th>SETS</th><th>RESULTADO</th></tr>
+                </thead>
+                <tbody>
+                    $for p in vista['resultados']:
+                        <tr>
+                            <td>$p['fecha']</td>
+                            <td><span class="etiqueta et-azul">$p['competencia']</span></td>
+                            <td><b>$p['rival']</b></td>
+                            <td>$p['sets']</td>
+                            <td>
+                                $if p['resultado'] == 'Ganado':
+                                    <span class="etiqueta et-activo">Ganado</span>
+                                $elif p['resultado'] == 'Perdido':
+                                    <span class="etiqueta et-baja">Perdido</span>
+                                $else:
+                                    <span class="etiqueta et-posible">Programado</span>
+                            </td>
+                        </tr>
+                </tbody>
+            </table>
+            $if vista['resultados'] == []:
+                <p class="vacio">No hay partidos de esta rama.</p>
+        </article>
+
+        <article class="tarjeta">
+            $if vista['disponibilidad'] is not None:
+                $ d = vista['disponibilidad']
+                <h4 class="titulo-azul">DISPONIBILIDAD · $d['titulo']</h4>
+                <div class="competencia-cuerpo columna">
+                    <b>$d['partido']</b>
+                    <div class="fila-texto"><span class="gris">Confirmados</span><b class="verde">$d['confirmados'] de $d['total']</b></div>
+                    <span class="barra-asist larga"><span style="width: $d['porcentaje']%;"></span></span>
+                    $for j in d['jugadores']:
+                        <div class="fila-texto">
+                            <span>$j['nombre']</span>
+                            $if j['respuesta'] == 'Puede':
+                                <span class="verde">Puede</span>
+                            $elif j['respuesta'] == 'No puede':
+                                <span class="texto-rojo">No puede</span>
+                            $else:
+                                <span class="gris">Sin respuesta</span>
+                        </div>
+                    <small class="gris">Cambios permitidos hasta el sábado $d['limite'].</small>
+                    $if d['abierta']:
+                        <a class="boton boton-verde ancho" href="/disponibilidad/$d['id_hash']">Registrar disponibilidad</a>
+                </div>
+            $else:
+                <h4 class="titulo-azul">DISPONIBILIDAD</h4>
+                <p class="vacio">No hay un partido de liga próximo para esta rama.</p>
+        </article>
+    </div>
+</section>

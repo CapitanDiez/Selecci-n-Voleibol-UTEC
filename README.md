@@ -30,14 +30,39 @@ Crea un `.env` con `SUPABASE_URL` y `SUPABASE_KEY`.
 
 ## 3. Rutas
 
-| Ruta | Controlador | Quién entra |
-|---|---|---|
-| `/login` | `login.py` | Todos |
-| `/cerrar_sesion` | `cerrar_sesion.py` | Todos |
-| `/` | `index.py` | Con sesión |
-| `/lista_jugadores` | `lista_jugadores.py` | Entrenador, capitán, coordinación |
-| `/insertar_jugador` | `insertar_jugador.py` | Entrenador, capitán |
-| `/cambiar_estado_jugador/id:HASH` | `cambiar_estado_jugador.py` | Entrenador |
+| Ruta | Controlador | Quién entra | RF |
+|---|---|---|---|
+| `/login` | `login.py` | Todos | RF-01 |
+| `/cerrar_sesion` | `cerrar_sesion.py` | Todos | — |
+| `/` | `index.py` | Con sesión | — |
+| `/lista_jugadores` | `lista_jugadores.py` | Los 3 roles | RF-06, RF-09, RF-13 |
+| `/insertar_jugador` | `insertar_jugador.py` | Entrenador, capitán | RF-02, RF-11 |
+| `/cambiar_estado_jugador/id:HASH` | `cambiar_estado_jugador.py` | Entrenador | RF-12 |
+| `/entrenamientos` | `entrenamientos.py` | Entrenador | RF-04, RF-15 |
+| `/cancelar_entrenamiento/id:HASH` | `cancelar_entrenamiento.py` | Entrenador | — |
+| `/pase_lista` | `pase_lista.py` | Entrenador, capitán | RF-03, RF-05, RF-14 |
+| `/historial_asistencias` | `historial_asistencias.py` | Entrenador | RF-06, RF-13 |
+| `/partidos` | `partidos.py` | Entrenador, capitán | RF-09 |
+| `/registrar_competencia` | `registrar_competencia.py` | Entrenador | RF-08 |
+| `/registrar_partido` | `registrar_partido.py` | Entrenador | RF-07 |
+| `/disponibilidad/id:HASH` | `disponibilidad.py` | Capitán, entrenador | RF-16 |
+| `/convocatoria/id:HASH` | `convocatoria.py` | Entrenador | RF-17 |
+| `/reportes` | `reportes.py` | Entrenador, coordinación | RF-10, RF-18, RF-19 |
+
+RF-20 (permisos por rol): el menú de `template.html` solo muestra lo de cada rol y cada controlador
+lo vuelve a revisar con `tieneRol()`. Si alguien escribe la URL a mano, ve `sin_permiso.html`.
+
+### Notas
+
+- **RF-15:** web.py no tiene un reloj que se ejecute solo el lunes a las 00:00. Los entrenamientos
+  fijos de la semana se crean la primera vez que alguien abre Entrenamientos o Pase de lista esa semana
+  (`generarSemana()` en `model_entrenamientos.py`), y nunca se duplican.
+- **RF-19:** "Descargar PDF" usa la impresión del navegador (`window.print()`); en el cuadro de
+  impresión se elige "Guardar como PDF". El CSS oculta el menú al imprimir.
+- **Modelos:** `model_base.py` tiene la conexión a Supabase y `generarHash`/`validarHash`;
+  los demás modelos heredan de `ModelBase`.
+- **Errores:** `1xx` sesiones · `2xx` jugadores · `3xx` fotos · `4xx` entrenamientos ·
+  `5xx` controladores · `6xx` asistencias · `7xx` partidos · `9xx` base.
 
 ## 4. Para el resto del equipo
 

@@ -42,6 +42,7 @@ class AuthUsers:
             return None
 
     def registrarUsuario(self, email: str, password: str) -> str | None:
+        """Registra un usuario nuevo en Supabase Authentication (igual que el del profesor)."""
         try:
             response = self.supabase.auth.sign_up(
                 {

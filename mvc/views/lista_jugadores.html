@@ -72,7 +72,7 @@ $ rol = web.config.sesion.get('rol', '')
                     <tr>
                         <td>
                             <div class="jugador">
-                                <img src="/static/fotos/$jugador['foto']" alt="Foto de $jugador['nombre']">
+                                <img src="/static/fotos/$jugador['foto']" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $jugador['nombre']">
                                 <div><b>$jugador['nombre']</b><small>$jugador['matricula']</small></div>
                             </div>
                         </td>

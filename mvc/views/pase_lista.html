@@ -1,0 +1,117 @@
+$def with (vista)
+
+<section class="encabezado">
+    <h1>PASE DE LISTA</h1>
+    <span class="migas">Inicio › Asistencias › Pase de lista</span>
+</section>
+
+<section class="contenido sin-banner">
+    <article class="tarjeta cabecera-lista">
+        <div class="icono-cuadro"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffffff" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></div>
+        <div class="cabecera-texto">
+            $if vista['entrenamiento'] is not None:
+                <small>$vista['entrenamiento']['etiqueta']</small>
+                <h2>$vista['entrenamiento']['titulo']</h2>
+                <span class="etiqueta et-azul">$vista['entrenamiento']['tipo']</span>
+                <span class="etiqueta et-azul">Rama $vista['rama']</span>
+            $else:
+                <h2>No hay entrenamientos para pasar lista</h2>
+        </div>
+        <div class="grupo">
+            $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                $if vista['rama'] == valor:
+                    <a class="sel" href="/pase_lista?rama=$valor">$texto</a>
+                $else:
+                    <a href="/pase_lista?rama=$valor">$texto</a>
+        </div>
+        <div class="contadores">
+            <div><b class="verde" id="c-presente">$vista['conteo']['presente']</b><small>Presentes</small></div>
+            <div><b class="texto-rojo" id="c-falta">$vista['conteo']['falta']</b><small>Faltas</small></div>
+            <div><b class="naranja" id="c-justificada">$vista['conteo']['justificada']</b><small>Justificadas</small></div>
+            <div><b id="c-sin">$vista['conteo']['sin_marcar']</b><small>Sin marcar</small></div>
+        </div>
+    </article>
+
+    $if vista['opciones'] != []:
+        <form class="selector-entrenamiento" method="GET" action="/pase_lista">
+            <input type="hidden" name="rama" value="$vista['rama']">
+            <label for="entrenamiento">Entrenamiento:</label>
+            <select name="entrenamiento" id="entrenamiento" onchange="this.form.submit()">
+                $for opcion in vista['opciones']:
+                    $if opcion['sel']:
+                        <option value="$opcion['hash']" selected>$opcion['texto']</option>
+                    $else:
+                        <option value="$opcion['hash']">$opcion['texto']</option>
+            </select>
+        </form>
+
+    $if vista['mensaje'] != "":
+        <div class="aviso">$vista['mensaje']</div>
+    $for error in vista['errores']:
+        <div class="error">$error</div>
+
+    $if vista['entrenamiento'] is not None:
+        $if vista['registrado']:
+            <div class="info">Este entrenamiento <b>ya tiene pase de lista</b>. Cada jugador se registra una sola vez por entrenamiento.</div>
+        $else:
+            <div class="info">Solo aparecen los <b>jugadores activos</b> de la rama. Cada jugador se registra una sola vez por entrenamiento.</div>
+
+        <article class="tarjeta">
+            <form id="form-asistencia" method="POST" action="/pase_lista">
+                <input type="hidden" name="rama" value="$vista['rama']">
+                <input type="hidden" name="entrenamiento" value="$vista['entrenamiento']['hash']">
+                <table class="tabla">
+                    <thead>
+                        <tr><th>JUGADOR</th><th>POSICIÓN</th><th>NÚM.</th><th>ASISTENCIA</th><th>MOTIVO</th></tr>
+                    </thead>
+                    <tbody>
+                        $for j in vista['jugadores']:
+                            <tr>
+                                <td>
+                                    <div class="jugador">
+                                        <img src="/static/fotos/$j.get('foto', 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $j['nombre']">
+                                        <div><b>$j['nombre']</b><small>$j['matricula']</small></div>
+                                    </div>
+                                </td>
+                                <td>$j['posicion']</td>
+                                <td class="numero">#$j['numero']</td>
+                                <td>
+                                    <div class="marcas">
+                                        $for valor, texto in [('presente', 'Presente'), ('falta', 'Falta'), ('justificada', 'Justificada')]:
+                                            $if j['estado'] == valor:
+                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor" checked><span>$texto</span></label>
+                                            $elif vista['registrado']:
+                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor" disabled><span>$texto</span></label>
+                                            $else:
+                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor"><span>$texto</span></label>
+                                    </div>
+                                </td>
+                                <td>
+                                    $if vista['registrado']:
+                                        $j['motivo']
+                                    $else:
+                                        <input type="text" class="motivo" name="motivo_$j['id']" value="$j['motivo']" placeholder="Solo si es justificada">
+                                </td>
+                            </tr>
+                    </tbody>
+                </table>
+                $if vista['jugadores'] == []:
+                    <p class="vacio">No hay jugadores activos en esta rama.</p>
+                    <div class="pie-tabla">
+                        <small></small>
+                        <a class="boton boton-blanco" href="/entrenamientos">Regresar a entrenamientos</a>
+                    </div>
+                $elif not vista['registrado']:
+                    <div class="pie-tabla">
+                        <small id="marcados-texto">Marca a cada jugador antes de guardar.</small>
+                        <a class="boton boton-blanco" href="/entrenamientos">Cancelar</a>
+                        <button type="submit" class="boton boton-verde">Guardar asistencia</button>
+                    </div>
+                $else:
+                    <div class="pie-tabla">
+                        <small>Asistencia registrada.</small>
+                        <a class="boton boton-verde" href="/entrenamientos">Regresar a entrenamientos</a>
+                    </div>
+            </form>
+        </article>
+</section>

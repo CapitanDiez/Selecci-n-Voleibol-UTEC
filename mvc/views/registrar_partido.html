@@ -1,0 +1,64 @@
+$def with (datos, errores, mensaje, competencias)
+
+<section class="encabezado">
+    <h1>REGISTRAR PARTIDO</h1>
+    <span class="migas">Inicio › Partidos y torneos › Registrar partido</span>
+</section>
+
+<section class="contenido sin-banner">
+    <article class="tarjeta datos angosta">
+        <h4>DATOS DEL PARTIDO</h4>
+        <form class="formulario" method="POST" action="/registrar_partido">
+            $if mensaje != "":
+                <div class="aviso">$mensaje</div>
+            $for error in errores:
+                <div class="error">$error</div>
+
+            <div class="fila dos">
+                <div>
+                    <label for="rama">Rama *</label>
+                    <select name="rama" id="rama" required>
+                        <option value="">Selecciona</option>
+                        $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                            $if datos.get('rama', '') == valor:
+                                <option value="$valor" selected>$texto</option>
+                            $else:
+                                <option value="$valor">$texto</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="competencia">Competencia</label>
+                    <select name="competencia" id="competencia">
+                        <option value="">Amistoso (sin competencia)</option>
+                        $for c in competencias:
+                            $if datos.get('competencia', '') == c['hash']:
+                                <option value="$c['hash']" selected>$c['texto']</option>
+                            $else:
+                                <option value="$c['hash']">$c['texto']</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="fila dos">
+                <div>
+                    <label for="rival">Rival *</label>
+                    <input type="text" name="rival" id="rival" placeholder="Ej. Club Halcones" value="$datos.get('rival', '')" required>
+                </div>
+                <div>
+                    <label for="fecha">Fecha *</label>
+                    <input type="date" name="fecha" id="fecha" value="$datos.get('fecha', '')" required>
+                </div>
+            </div>
+
+            <label for="sets">Marcador por set</label>
+            <input type="text" name="sets" id="sets" placeholder="Ej. 25-19, 25-22, 25-18 (nuestros puntos - rival)" value="$datos.get('sets', '')">
+            <small class="nota">Gana quien gane más sets. Déjalo vacío si el partido todavía no se juega.</small>
+
+            <div class="acciones">
+                <small>* Campos obligatorios</small>
+                <a class="boton boton-blanco" href="/partidos">Regresar</a>
+                <button type="submit" class="boton boton-verde">Guardar partido</button>
+            </div>
+        </form>
+    </article>
+</section>

@@ -15,10 +15,16 @@ CARRERAS: list[str] = [
     "TI e Innovación Digital",
     "Mecatrónica",
     "Contaduría",
-    "Administración",
-    "Turismo",
-    "Mantenimiento Industrial",
     "Energías Renovables",
+    "Enfermería",
+    "Médico Cirujano Partero",
+    "Ingeniería Industrial",
+    "Terapia Física",
+    "Diseño Digital",
+    "Mercadotecnia",
+    "Nanotecnología",
+    "Criminalística y Ciencias Forenses",
+    "Salud Reproductiva y Partería",
 ]
 
 POSICIONES: list[tuple[str, str]] = [
@@ -29,7 +35,7 @@ POSICIONES: list[tuple[str, str]] = [
     ("libero", "Líbero"),
 ]
 
-OBLIGATORIOS: list[str] = ["nombre", "matricula", "correo", "edad", "cuatrimestre", "carrera", "rama", "posicion", "numero_playera"]
+OBLIGATORIOS: list[str] = ["nombre", "primer_apellido", "matricula", "correo", "edad", "cuatrimestre", "carrera", "rama", "posicion", "numero_playera"]
 
 # RF-20: solo el entrenador y el capitán registran jugadores
 ROLES = ["entrenador", "capitan"]
@@ -58,7 +64,7 @@ class InsertarJugador:
         # foto={} hace que web.py entregue el archivo completo
         formulario = web.input(foto={})
         datos: dict[str, Any] = {}
-        for campo in OBLIGATORIOS + ["telefono"]:
+        for campo in OBLIGATORIOS + ["segundo_apellido", "telefono"]:
             datos[campo] = str(formulario.get(campo, "")).strip()
 
         errores: list[str] = []
@@ -107,8 +113,14 @@ class InsertarJugador:
             datos["cuatrimestre"] = int(datos["cuatrimestre"])
             datos["numero_playera"] = int(datos["numero_playera"])
 
+            # Junta nombre y apellidos en la columna "nombre" de la tabla
+            registro = dict(datos)
+            registro["nombre"] = f"{datos['nombre']} {datos['primer_apellido']} {datos['segundo_apellido']}".strip()
+            del registro["primer_apellido"]
+            del registro["segundo_apellido"]
+
             # RF-11: guarda al jugador con estado activo
-            jugador = model_jugadores.insertarJugador(datos)
+            jugador = model_jugadores.insertarJugador(registro)
             if jugador == []:
                 # Si no se guardó, borra la foto para no dejar archivos sueltos
                 model_fotos.borrarFoto(datos["foto"])

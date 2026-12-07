@@ -1,0 +1,155 @@
+$def with (filtros, opciones, reporte, errores, periodo)
+$ rol = web.config.sesion.get('rol', '')
+
+<section class="encabezado">
+    <h1>REPORTES</h1>
+    <span class="migas">Inicio › Reportes</span>
+</section>
+<div class="banner no-imprimir"></div>
+
+<section class="contenido">
+    <div class="tipos-reporte no-imprimir">
+        $for valor, titulo, texto in [('general', 'REPORTE GENERAL', 'Asistencias y resultados por rango de fechas'), ('individual', 'REPORTE INDIVIDUAL', 'Entrenamientos, faltas y partidos de un jugador'), ('coordinacion', 'REPORTE PARA COORDINACIÓN', 'Plantilla activa y resultados de liga y torneos')]:
+            $if rol == 'entrenador' or valor == 'coordinacion':
+                $if filtros.tipo == valor:
+                    <a class="tarjeta tipo sel" href="/reportes?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
+                $else:
+                    <a class="tarjeta tipo" href="/reportes?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
+    </div>
+
+    <article class="tarjeta">
+        $if filtros.tipo == 'general':
+            <h4 class="titulo-azul">REPORTE GENERAL</h4>
+        $elif filtros.tipo == 'individual':
+            <h4 class="titulo-azul">REPORTE INDIVIDUAL</h4>
+        $else:
+            <h4 class="titulo-azul">REPORTE PARA LA COORDINACIÓN DEPORTIVA</h4>
+
+        <form class="filtros-reporte no-imprimir" method="GET" action="/reportes">
+            <input type="hidden" name="tipo" value="$filtros.tipo">
+            <input type="hidden" name="ver" value="1">
+            $if filtros.tipo == 'individual':
+                <div>
+                    <label for="jugador">Jugador</label>
+                    <select name="jugador" id="jugador" required>
+                        <option value="">Selecciona</option>
+                        $for o in opciones:
+                            $if o['sel']:
+                                <option value="$o['hash']" selected>$o['texto']</option>
+                            $else:
+                                <option value="$o['hash']">$o['texto']</option>
+                    </select>
+                </div>
+            $else:
+                <div>
+                    <label for="rama">Rama</label>
+                    <select name="rama" id="rama">
+                        $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                            $if filtros.rama == valor:
+                                <option value="$valor" selected>$texto</option>
+                            $else:
+                                <option value="$valor">$texto</option>
+                    </select>
+                </div>
+            $if filtros.tipo != 'coordinacion':
+                <div><label for="desde">Desde</label><input type="date" name="desde" id="desde" value="$filtros.desde"></div>
+                <div><label for="hasta">Hasta</label><input type="date" name="hasta" id="hasta" value="$filtros.hasta"></div>
+            $if filtros.tipo == 'general':
+                <button type="submit" class="boton boton-verde">Generar reporte</button>
+            $elif filtros.tipo == 'individual':
+                <button type="submit" class="boton boton-verde">Ver reporte</button>
+            $else:
+                <button type="submit" class="boton boton-verde">Consultar</button>
+            $if reporte is not None:
+                <button type="button" class="boton boton-blanco" onclick="window.print();">Descargar PDF</button>
+        </form>
+
+        $for error in errores:
+            <div class="error margen">$error</div>
+
+        $if reporte is not None:
+            <div class="cuerpo-reporte">
+                $if filtros.tipo == 'general':
+                    <p class="gris">Rama $filtros.rama · $periodo</p>
+                    <div class="mini-datos">
+                        <div><b class="azul">$reporte['realizados']</b><small>ENTRENAMIENTOS</small></div>
+                        <div><b class="verde">$reporte['promedio']%</b><small>ASISTENCIA</small></div>
+                        <div><b class="verde">$reporte['ganados']</b><small>GANADOS</small></div>
+                        <div><b class="texto-rojo">$reporte['perdidos']</b><small>PERDIDOS</small></div>
+                    </div>
+                    <h3 class="subtitulo">Asistencia por jugador</h3>
+                    <table class="tabla">
+                        <thead><tr><th>JUGADOR</th><th>ASISTENCIAS</th><th>FALTAS</th><th>JUSTIFICADAS</th><th>PORCENTAJE</th></tr></thead>
+                        <tbody>
+                            $for f in reporte['filas']:
+                                <tr><td><b>$f['nombre']</b></td><td>$f['presentes']</td><td>$f['faltas']</td><td>$f['justificadas']</td><td><b>$f['porcentaje']%</b></td></tr>
+                        </tbody>
+                    </table>
+                    <h3 class="subtitulo">Partidos del periodo</h3>
+                    <table class="tabla">
+                        <thead><tr><th>FECHA</th><th>COMPETENCIA</th><th>RIVAL</th><th>SETS</th><th>RESULTADO</th></tr></thead>
+                        <tbody>
+                            $for p in reporte['partidos']:
+                                <tr><td>$p['fecha_corta']</td><td>$p['competencia']</td><td><b>$p['rival']</b></td><td>$p['sets']</td><td>$p['resultado'].capitalize()</td></tr>
+                        </tbody>
+                    </table>
+                    $if reporte['partidos'] == []:
+                        <p class="vacio">Sin partidos en el periodo.</p>
+
+                $elif filtros.tipo == 'individual':
+                    <p class="gris"><b>$reporte['nombre']</b> · $periodo</p>
+                    <div class="individual">
+                        <div class="mini-datos">
+                            <div><b class="azul">$reporte['presentes']</b><small>DÍAS ENTRENADOS</small></div>
+                            <div><b class="texto-rojo">$reporte['faltas']</b><small>FALTAS</small></div>
+                            <div><b class="verde">$reporte['porcentaje']%</b><small>ASISTENCIA</small></div>
+                            <div><b class="azul">$len(reporte['partidos'])</b><small>PARTIDOS</small></div>
+                        </div>
+                        <table class="tabla">
+                            <thead><tr><th>FECHA</th><th>COMPETENCIA Y RIVAL</th><th>PARTICIPACIÓN</th></tr></thead>
+                            <tbody>
+                                $for p in reporte['partidos']:
+                                    <tr>
+                                        <td>$p['fecha']</td><td>$p['detalle']</td>
+                                        <td>
+                                            $if p['participacion'] == 'Convocado':
+                                                <span class="etiqueta et-activo">Convocado</span>
+                                            $else:
+                                                <span class="etiqueta et-azul">Disponible</span>
+                                        </td>
+                                    </tr>
+                            </tbody>
+                        </table>
+                        $if reporte['partidos'] == []:
+                            <p class="vacio">Sin partidos en el periodo.</p>
+                    </div>
+
+                $else:
+                    <p class="gris">Rama $filtros.rama</p>
+                    <div class="mini-datos">
+                        <div><b class="azul">$len(reporte['jugadores'])</b><small>JUGADORES ACTIVOS</small></div>
+                        <div><b class="verde">$reporte['totales']['liga']['ganados'] - $reporte['totales']['liga']['perdidos']</b><small>LIGA (G - P)</small></div>
+                        <div><b class="verde">$reporte['totales']['torneo']['ganados'] - $reporte['totales']['torneo']['perdidos']</b><small>TORNEOS (G - P)</small></div>
+                        <div><b class="azul">$reporte['ganados'] / $reporte['perdidos']</b><small>TOTAL GANADOS / PERDIDOS</small></div>
+                    </div>
+                    <h3 class="subtitulo">Plantilla activa</h3>
+                    <table class="tabla">
+                        <thead><tr><th>JUGADOR</th><th>MATRÍCULA</th><th>CARRERA</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
+                        <tbody>
+                            $for j in reporte['jugadores']:
+                                <tr><td><b>$j['nombre']</b></td><td>$j['matricula']</td><td>$j['carrera']</td><td>$j['posicion'].capitalize()</td><td class="numero">#$j['numero_playera']</td></tr>
+                        </tbody>
+                    </table>
+                    <h3 class="subtitulo">Resultados de liga y torneos</h3>
+                    <table class="tabla">
+                        <thead><tr><th>FECHA</th><th>COMPETENCIA</th><th>RIVAL</th><th>SETS</th><th>RESULTADO</th></tr></thead>
+                        <tbody>
+                            $for p in reporte['partidos']:
+                                <tr><td>$p['fecha_corta']</td><td>$p['competencia']</td><td><b>$p['rival']</b></td><td>$p['sets']</td><td>$p['resultado'].capitalize()</td></tr>
+                        </tbody>
+                    </table>
+                    $if reporte['partidos'] == []:
+                        <p class="vacio">Sin partidos de liga o torneo.</p>
+            </div>
+    </article>
+</section>

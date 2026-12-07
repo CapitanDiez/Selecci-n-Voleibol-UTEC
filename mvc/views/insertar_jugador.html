@@ -39,32 +39,40 @@ $def with (datos, errores, carreras, posiciones)
                 $for error in errores:
                     <div class="error">$error</div>
 
-                <div class="fila dos">
+                <div class="fila tres">
                     <div>
-                        <label for="nombre">Nombre completo *</label>
-                        <input type="text" name="nombre" id="nombre" placeholder="Nombre(s) y apellidos" value="$datos.get('nombre', '')" required>
+                        <label for="nombre">Nombre(s) *</label>
+                        <input type="text" name="nombre" id="nombre"  value="$datos.get('nombre', '')" required>
                     </div>
                     <div>
-                        <label for="matricula">Matrícula *</label>
-                        <input type="text" name="matricula" id="matricula" placeholder="10 dígitos" maxlength="10" pattern="[0-9]{10}" value="$datos.get('matricula', '')" required>
+                        <label for="primer_apellido">Primer apellido *</label>
+                        <input type="text" name="primer_apellido" id="primer_apellido"  value="$datos.get('primer_apellido', '')" required>
+                    </div>
+                    <div>
+                        <label for="segundo_apellido">Segundo apellido</label>
+                        <input type="text" name="segundo_apellido" id="segundo_apellido"  value="$datos.get('segundo_apellido', '')">
                     </div>
                 </div>
 
-                <div class="fila dos">
+                <div class="fila tres">
+                    <div>
+                        <label for="matricula">Matrícula *</label>
+                        <input type="text" name="matricula" id="matricula"  maxlength="10" pattern="[0-9]{10}" value="$datos.get('matricula', '')" required>
+                    </div>
                     <div>
                         <label for="correo">Correo institucional *</label>
-                        <input type="email" name="correo" id="correo" placeholder="matricula@utectulancingo.edu.mx" value="$datos.get('correo', '')" required>
+                        <input type="email" name="correo" id="correo"  value="$datos.get('correo', '')" required>
                     </div>
                     <div>
                         <label for="telefono">Teléfono</label>
-                        <input type="tel" name="telefono" id="telefono" placeholder="10 dígitos" maxlength="10" value="$(datos.get('telefono') or '')">
+                        <input type="tel" name="telefono" id="telefono"  maxlength="10" value="$(datos.get('telefono') or '')">
                     </div>
                 </div>
 
                 <div class="fila tres">
                     <div>
                         <label for="edad">Edad *</label>
-                        <input type="number" name="edad" id="edad" placeholder="Ej. 19" min="15" max="60" value="$datos.get('edad', '')" required>
+                        <input type="number" name="edad" id="edad"  min="15" max="60" value="$datos.get('edad', '')" required>
                     </div>
                     <div>
                         <label for="cuatrimestre">Cuatrimestre *</label>
@@ -115,7 +123,7 @@ $def with (datos, errores, carreras, posiciones)
                     </div>
                     <div>
                         <label for="numero_playera">Número de playera *</label>
-                        <input type="number" name="numero_playera" id="numero_playera" placeholder="Ej. 7" min="0" max="99" value="$datos.get('numero_playera', '')" required>
+                        <input type="number" name="numero_playera" id="numero_playera"  min="0" max="99" value="$datos.get('numero_playera', '')" required>
                     </div>
                 </div>
 
