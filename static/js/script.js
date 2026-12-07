@@ -24,7 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const enlaces = [
-        ["nombre", "previa-nombre", "NUEVO JUGADOR"],
         ["matricula", "previa-matricula", "———"],
         ["rama", "previa-rama", "—"],
         ["numero_playera", "previa-numero", "00"],
@@ -40,6 +39,14 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             destino.textContent = valor !== "" ? valor : enlace[2];
         });
+
+        // El nombre de la tarjeta junta nombre y apellidos
+        const nombreCompleto = [
+            document.getElementById("nombre").value.trim(),
+            document.getElementById("primer_apellido").value.trim(),
+            document.getElementById("segundo_apellido").value.trim(),
+        ].join(" ").trim();
+        document.getElementById("previa-nombre").textContent = nombreCompleto !== "" ? nombreCompleto : "NUEVO JUGADOR";
     }
 
     formulario.addEventListener("input", actualizarPrevia);

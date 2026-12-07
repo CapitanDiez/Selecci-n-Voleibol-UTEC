@@ -4,12 +4,12 @@ from typing import Any
 from mvc.models.auth_users import AuthUsers
 from mvc.models.model_jugadores import ModelJugadores
 from mvc.models.model_partidos import ModelPartidos, MAXIMO_CONVOCADOS
-from mvc.models.model_base import fechaCorta
+from mvc.models.model_base import fechaCorta, aFecha, hoy
 
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy})
 
 ROLES = ["entrenador"]
 
@@ -26,7 +26,8 @@ def mostrarConvocatoria(id_hash: str, rama: str, mensaje: str, errores: list[str
         if c["tipo"] != "torneo":
             vista["errores"] = ["La convocatoria solo aplica para torneos."]
             return render.convocatoria(vista)  # type: ignore
-        vista["competencia"] = {"nombre": c["nombre"], "fechas": f"{fechaCorta(c['fecha_inicio'])} al {fechaCorta(c['fecha_fin'])}"}
+        vista["competencia"] = {"nombre": c["nombre"], "fechas": f"{fechaCorta(c['fecha_inicio'])} al {fechaCorta(c['fecha_fin'])}",
+                                "fecha_inicio": str(c["fecha_inicio"])[:10], "fecha_fin": str(c["fecha_fin"])[:10]}
 
         if seleccion is None:
             seleccion = []
@@ -44,6 +45,38 @@ def mostrarConvocatoria(id_hash: str, rama: str, mensaje: str, errores: list[str
         logger.error("ERROR 561: %s", error)
         print(f"ERROR 561: {str(error)}")
     return render.convocatoria(vista)  # type: ignore
+
+
+def cambiarFechas(id_hash: str, rama: str, texto_inicio: str, texto_fin: str):
+    """Mueve las fechas del torneo; no se aceptan fechas pasadas."""
+    try:
+        model_partidos = ModelPartidos()
+        competencia = model_partidos.buscarCompetencia(id_hash)
+        if competencia == []:
+            return mostrarConvocatoria(id_hash, rama, "", ["Torneo no encontrado."], None)
+        c = competencia[0]
+
+        inicio = aFecha(texto_inicio)
+        fin = aFecha(texto_fin)
+        if inicio is None or fin is None:
+            return mostrarConvocatoria(id_hash, rama, "", ["Escribe la fecha de inicio y la de fin."], None)
+        if fin < inicio:
+            return mostrarConvocatoria(id_hash, rama, "", ["La fecha de fin no puede ser antes de la fecha de inicio."], None)
+        # Si el torneo ya empezó se puede dejar su inicio igual, pero no poner otra fecha pasada
+        if inicio < hoy() and texto_inicio != str(c["fecha_inicio"])[:10]:
+            return mostrarConvocatoria(id_hash, rama, "", ["La fecha de inicio no puede ser una fecha pasada."], None)
+        if fin < hoy():
+            return mostrarConvocatoria(id_hash, rama, "", ["La fecha de fin no puede ser una fecha pasada."], None)
+
+        if model_partidos.actualizarFechas(c["id"], texto_inicio, texto_fin) == []:
+            return mostrarConvocatoria(id_hash, rama, "", ["No se pudieron cambiar las fechas, intente de nuevo."], None)
+
+        logger.info("Fechas del torneo %s cambiadas: %s al %s", c["id"], texto_inicio, texto_fin)
+        return mostrarConvocatoria(id_hash, rama, "Fechas del torneo actualizadas correctamente.", [], None)
+    except Exception as error:
+        logger.error("ERROR 563: %s", error)
+        print(f"ERROR 563: {str(error)}")
+        return mostrarConvocatoria(id_hash, rama, "", ["Ocurrió un error, intente de nuevo."], None)
 
 
 class Convocatoria:
@@ -67,8 +100,12 @@ class Convocatoria:
             return render.sin_permiso()  # type: ignore
 
         # jugadores=[] hace que web.py entregue todas las casillas marcadas como lista
-        formulario = web.input(rama="varonil", jugadores=[])
+        formulario = web.input(rama="varonil", jugadores=[], accion="convocatoria", fecha_inicio="", fecha_fin="")
         rama: str = formulario.rama
+
+        # Formulario de cambiar fechas del torneo
+        if formulario.accion == "fechas":
+            return cambiarFechas(id_hash, rama, formulario.fecha_inicio.strip(), formulario.fecha_fin.strip())
         seleccion: list[int] = []
         for valor in formulario.jugadores:
             if str(valor).isdigit():

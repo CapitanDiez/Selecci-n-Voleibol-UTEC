@@ -49,6 +49,18 @@ class ModelPartidos(ModelBase):
             print(f"ERROR 703: {str(error)}")
             return []
 
+    def actualizarFechas(self, competencia_id: int, fecha_inicio: str, fecha_fin: str) -> list[dict[str, Any]]:
+        """Cambia las fechas de una competencia (por ejemplo, si se mueve el regional)."""
+        try:
+            datos = {"fecha_inicio": fecha_inicio, "fecha_fin": fecha_fin}
+            # UPDATE competencias SET fecha_inicio = ?, fecha_fin = ? WHERE id = ?;
+            response = self.supabase.table("competencias").update(datos).eq("id", competencia_id).execute()
+            return cast(list[dict[str, Any]], response.data or [])
+        except Exception as error:
+            logger.error("ERROR 711: %s", error)
+            print(f"ERROR 711: {str(error)}")
+            return []
+
     # ===== Partidos =====
 
     def obtenerPartidos(self) -> list[dict[str, Any]]:

@@ -18,6 +18,28 @@ $def with (vista)
         </article>
     $else:
         <article class="tarjeta datos angosta">
+            <h4>FECHAS DEL TORNEO</h4>
+            <form class="formulario" method="POST" action="/convocatoria/$vista['id_hash']">
+                <input type="hidden" name="accion" value="fechas">
+                <input type="hidden" name="rama" value="$vista['rama']">
+                <div class="fila tres">
+                    <div>
+                        <label for="fecha_inicio">Fecha de inicio *</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" value="$vista['competencia']['fecha_inicio']" required>
+                    </div>
+                    <div>
+                        <label for="fecha_fin">Fecha de fin *</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" min="$hoy()" value="$vista['competencia']['fecha_fin']" required>
+                    </div>
+                    <div class="acciones">
+                        <button type="submit" class="boton boton-azul">Cambiar fechas</button>
+                    </div>
+                </div>
+                <small>Si el torneo se mueve, cambia aquí las fechas. No se aceptan fechas pasadas.</small>
+            </form>
+        </article>
+
+        <article class="tarjeta datos angosta">
             <h4>$vista['competencia']['nombre'].upper()</h4>
             <form id="form-convocatoria" class="formulario" method="POST" action="/convocatoria/$vista['id_hash']" data-maximo="$vista['maximo']">
                 <input type="hidden" name="rama" value="$vista['rama']">

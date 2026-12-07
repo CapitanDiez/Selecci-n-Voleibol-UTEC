@@ -53,6 +53,8 @@ a { color: inherit; text-decoration: none; }
 .boton-verde { background: var(--verde); color: #ffffff; }
 .boton-blanco { background: #ffffff; color: var(--azul); border-color: var(--azul); }
 .boton-rojo { background: var(--rojo); color: #ffffff; }
+.boton-azul { background: var(--azul-boton); color: #ffffff; }
+.fila .acciones { align-self: end; margin-top: 0; }
 .etiqueta { padding: 4px 10px; border-radius: 3px; font-size: 13px; }
 .et-activo { background: #e7f6e1; color: var(--verde-oscuro); }
 .et-posible { background: #fff3dd; color: var(--naranja); }

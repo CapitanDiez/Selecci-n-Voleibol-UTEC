@@ -2,12 +2,12 @@ import web
 import logging
 from mvc.models.auth_users import AuthUsers
 from mvc.models.model_partidos import ModelPartidos
-from mvc.models.model_base import aFecha
+from mvc.models.model_base import aFecha, hoy
 
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy})
 
 ROLES = ["entrenador"]
 
@@ -47,6 +47,8 @@ class RegistrarCompetencia:
                 errores.append("Completa todos los campos marcados con *.")
             elif fin < inicio:
                 errores.append("La fecha de fin no puede ser antes de la fecha de inicio.")
+            elif inicio < hoy():
+                errores.append("La fecha de inicio no puede ser una fecha pasada.")
 
             if errores != []:
                 return render.registrar_competencia(datos, errores, "")  # type: ignore

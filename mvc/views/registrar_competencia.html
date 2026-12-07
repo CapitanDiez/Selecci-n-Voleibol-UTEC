@@ -29,11 +29,11 @@ $def with (datos, errores, mensaje)
             <div class="fila dos">
                 <div>
                     <label for="fecha_inicio">Fecha de inicio *</label>
-                    <input type="date" name="fecha_inicio" id="fecha_inicio" value="$datos.get('fecha_inicio', '')" required>
+                    <input type="date" name="fecha_inicio" id="fecha_inicio" min="$hoy()" value="$datos.get('fecha_inicio', '')" required>
                 </div>
                 <div>
                     <label for="fecha_fin">Fecha de fin *</label>
-                    <input type="date" name="fecha_fin" id="fecha_fin" value="$datos.get('fecha_fin', '')" required>
+                    <input type="date" name="fecha_fin" id="fecha_fin" min="$hoy()" value="$datos.get('fecha_fin', '')" required>
                 </div>
             </div>
 
