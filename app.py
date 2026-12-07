@@ -17,6 +17,7 @@ from mvc.controllers.registrar_competencia import RegistrarCompetencia
 from mvc.controllers.registrar_partido import RegistrarPartido
 from mvc.controllers.disponibilidad import Disponibilidad
 from mvc.controllers.convocatoria import Convocatoria
+from mvc.controllers.editar_competencia import EditarCompetencia
 from mvc.controllers.reportes import Reportes
 
 logging.basicConfig(
@@ -46,6 +47,7 @@ urls = (
     '/registrar_partido', 'RegistrarPartido',
     '/disponibilidad/(.*)', 'Disponibilidad',
     '/convocatoria/(.*)', 'Convocatoria',
+    '/editar_competencia/(.*)', 'EditarCompetencia',
     '/reportes', 'Reportes',
 )
 

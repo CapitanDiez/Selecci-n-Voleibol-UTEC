@@ -1,0 +1,45 @@
+$def with (vista)
+
+<section class="encabezado">
+    <h1>EDITAR FECHAS</h1>
+    <span class="migas">Inicio › Partidos y torneos › Editar fechas</span>
+</section>
+
+<section class="contenido sin-banner">
+    $if vista['competencia'] is None:
+        <article class="tarjeta mensaje">
+            <h2>Competencia no encontrada</h2>
+            <a class="boton boton-blanco" href="/partidos">Regresar</a>
+        </article>
+    $else:
+        <article class="tarjeta datos angosta">
+            <h4>$vista['competencia']['nombre'].upper()</h4>
+            <form class="formulario" method="POST" action="/editar_competencia/$vista['id_hash']">
+                $if vista['mensaje'] != "":
+                    <div class="aviso">$vista['mensaje']</div>
+                $for error in vista['errores']:
+                    <div class="error">$error</div>
+
+                <div class="fila-texto">
+                    <span>$vista['competencia']['tipo'] · Fechas actuales: $vista['competencia']['fechas']</span>
+                </div>
+
+                <div class="fila dos">
+                    <div>
+                        <label for="fecha_inicio">Fecha de inicio *</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" value="$vista['competencia']['fecha_inicio']" required>
+                    </div>
+                    <div>
+                        <label for="fecha_fin">Fecha de fin *</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" min="$hoy()" value="$vista['competencia']['fecha_fin']" required>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <small>Si ya empezó, puedes dejar su fecha de inicio. No se aceptan otras fechas pasadas.</small>
+                    <a class="boton boton-blanco" href="/partidos">Regresar</a>
+                    <button type="submit" class="boton boton-verde">Guardar fechas</button>
+                </div>
+            </form>
+        </article>
+</section>

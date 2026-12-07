@@ -33,6 +33,8 @@ $ rol = web.config.sesion.get('rol', '')
                             <p class="gris">$c['fechas']</p>
                             $if c['proximo'] != '':
                                 <p class="azul"><b>$c['proximo']</b></p>
+                            $if rol == 'entrenador':
+                                <p><a class="boton boton-blanco chico" href="/editar_competencia/$c['id_hash']">Editar fechas</a></p>
                         </div>
                         <div class="marcador"><b class="verde">$c['ganados']</b><small>GANADOS</small></div>
                         <div class="marcador"><b class="texto-rojo">$c['perdidos']</b><small>PERDIDOS</small></div>
@@ -50,6 +52,7 @@ $ rol = web.config.sesion.get('rol', '')
                         <div class="fila-texto">
                             <small class="gris">Máximo 12 jugadores activos de la misma rama · $c['ganados'] ganados, $c['perdidos'] perdidos</small>
                             $if rol == 'entrenador':
+                                <a class="boton boton-blanco chico" href="/editar_competencia/$c['id_hash']">Editar fechas</a>
                                 <a class="boton boton-blanco chico" href="/convocatoria/$c['id_hash']?rama=$rama">Editar convocatoria</a>
                         </div>
                     </div>

@@ -6,7 +6,7 @@ from mvc.models.model_jugadores import ModelJugadores
 from mvc.models.model_entrenamientos import ModelEntrenamientos
 from mvc.models.model_asistencias import ModelAsistencias, resumenJugador
 from mvc.models.model_partidos import ModelPartidos
-from mvc.models.model_base import hoy, aFecha, fechaCorta, MESES
+from mvc.models.model_base import hoy, aFecha, fechaCorta
 from mvc.controllers.historial_asistencias import historialPorJugador, inicioCuatrimestre
 
 logger = logging.getLogger(__name__)
@@ -155,6 +155,6 @@ class Reportes:
         desde_f = aFecha(filtros.desde)
         hasta_f = aFecha(filtros.hasta)
         if desde_f is not None and hasta_f is not None:
-            periodo = f"del {desde_f.day} {MESES[desde_f.month - 1]} {desde_f.year} al {hasta_f.day} {MESES[hasta_f.month - 1]} {hasta_f.year}"
+            periodo = f"del {fechaCorta(desde_f.isoformat())} al {fechaCorta(hasta_f.isoformat())}"
 
         return render.reportes(filtros, opciones, reporte, errores, periodo)  # type: ignore

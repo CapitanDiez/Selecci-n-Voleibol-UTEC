@@ -6,7 +6,7 @@ from mvc.models.auth_users import AuthUsers
 from mvc.models.model_jugadores import ModelJugadores
 from mvc.models.model_entrenamientos import ModelEntrenamientos
 from mvc.models.model_asistencias import ModelAsistencias, resumenJugador
-from mvc.models.model_base import hoy, aFecha
+from mvc.models.model_base import hoy, aFecha, fechaCorta
 
 logger = logging.getLogger(__name__)
 
@@ -108,9 +108,12 @@ class HistorialAsistencias:
                 errores.append("Revisa el periodo: la fecha inicial debe ser antes que la final.")
             else:
                 datos = historialPorJugador(filtros.rama, filtros.desde, filtros.hasta)
+                # Texto del periodo en día/mes/año, ej. "22/06/2026"
+                datos["periodo"] = f"Del {fechaCorta(filtros.desde)} al {fechaCorta(filtros.hasta)}"
         except Exception as error:
             logger.error("ERROR 531: %s", error)
             print(f"ERROR 531: {str(error)}")
             errores.append("Ocurrió un error al consultar el historial.")
 
+        datos["hoy"] = hoy().isoformat()
         return render.historial_asistencias(datos, filtros, errores)  # type: ignore
