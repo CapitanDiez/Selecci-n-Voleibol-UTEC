@@ -41,6 +41,46 @@ OBLIGATORIOS: list[str] = ["nombre", "primer_apellido", "matricula", "correo", "
 ROLES = ["entrenador", "capitan"]
 
 
+def validarJugador(datos: dict[str, Any], model_jugadores: ModelJugadores, obligatorios: list[str], excluir_id: int | None = None) -> list[str]:
+    """RF-02 y RF-11: revisa los datos del formulario. La usan Agregar y Editar jugador.
+    excluir_id es el id del jugador que se edita, para no compararlo consigo mismo."""
+    errores: list[str] = []
+
+    # RF-02: todos los campos obligatorios completos
+    for campo in obligatorios:
+        if datos[campo] == "":
+            errores.append("Completa todos los campos marcados con *.")
+            break
+
+    if datos["matricula"] != "" and (not datos["matricula"].isdigit() or len(datos["matricula"]) != 10):
+        errores.append("La matrícula debe tener 10 dígitos.")
+    if datos["correo"] != "" and ("@" not in datos["correo"] or "." not in datos["correo"].split("@")[-1]):
+        errores.append("El correo no es válido.")
+    if datos["telefono"] != "" and (not datos["telefono"].isdigit() or len(datos["telefono"]) != 10):
+        errores.append("El teléfono debe tener 10 dígitos.")
+    if datos["edad"] != "" and (not datos["edad"].isdigit() or not 15 <= int(datos["edad"]) <= 60):
+        errores.append("La edad debe estar entre 15 y 60 años.")
+    if datos["cuatrimestre"] != "" and (not datos["cuatrimestre"].isdigit() or not 1 <= int(datos["cuatrimestre"]) <= 11):
+        errores.append("El cuatrimestre debe estar entre 1 y 11.")
+    if datos["carrera"] != "" and datos["carrera"] not in CARRERAS:
+        errores.append("Selecciona una carrera de la lista.")
+    if datos["rama"] != "" and datos["rama"] not in ["femenil", "varonil"]:
+        errores.append("Selecciona una rama válida.")
+    if datos["posicion"] != "" and datos["posicion"] not in [valor for valor, texto in POSICIONES]:
+        errores.append("Selecciona una posición de la lista.")
+    if datos["numero_playera"] != "" and (not datos["numero_playera"].isdigit() or not 0 <= int(datos["numero_playera"]) <= 99):
+        errores.append("El número de playera debe estar entre 0 y 99.")
+
+    # RF-11: matrícula única y número de playera sin repetir en la rama
+    if datos["matricula"] != "" and model_jugadores.existeMatricula(datos["matricula"], excluir_id):
+        errores.append(f"La matrícula {datos['matricula']} ya está registrada.")
+    if datos["rama"] != "" and datos["numero_playera"].isdigit():
+        if model_jugadores.existeNumero(datos["rama"], int(datos["numero_playera"]), excluir_id):
+            errores.append(f"El número {datos['numero_playera']} ya lo usa otro jugador de la rama {datos['rama']}.")
+
+    return errores
+
+
 class InsertarJugador:
     """Agregar jugador: RF-02 (validación) y RF-11 (guardar)."""
 
@@ -73,21 +113,8 @@ class InsertarJugador:
             model_jugadores = ModelJugadores()
             model_fotos = ModelFotos()
 
-            # RF-02: todos los campos obligatorios completos
-            for campo in OBLIGATORIOS:
-                if datos[campo] == "":
-                    errores.append("Completa todos los campos marcados con *.")
-                    break
-
-            if datos["matricula"] != "" and (not datos["matricula"].isdigit() or len(datos["matricula"]) != 10):
-                errores.append("La matrícula debe tener 10 dígitos.")
-
-            # RF-11: matrícula única y número de playera sin repetir en la rama
-            if datos["matricula"] != "" and model_jugadores.existeMatricula(datos["matricula"]):
-                errores.append(f"La matrícula {datos['matricula']} ya está registrada.")
-            if datos["rama"] != "" and datos["numero_playera"].isdigit():
-                if model_jugadores.existeNumero(datos["rama"], int(datos["numero_playera"])):
-                    errores.append(f"El número {datos['numero_playera']} ya lo usa otro jugador de la rama {datos['rama']}.")
+            # RF-02 y RF-11: valida campos, matrícula única y número de playera
+            errores = validarJugador(datos, model_jugadores, OBLIGATORIOS)
 
             # RTT04: la foto es opcional; si viene, se valida la extensión
             archivo = formulario.foto

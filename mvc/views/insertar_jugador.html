@@ -65,7 +65,7 @@ $def with (datos, errores, carreras, posiciones)
                     </div>
                     <div>
                         <label for="telefono">Teléfono</label>
-                        <input type="tel" name="telefono" id="telefono"  maxlength="10" value="$(datos.get('telefono') or '')">
+                        <input type="tel" name="telefono" id="telefono"  maxlength="10" pattern="[0-9]{10}" value="$(datos.get('telefono') or '')">
                     </div>
                 </div>
 

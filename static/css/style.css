@@ -92,6 +92,8 @@ a { color: inherit; text-decoration: none; }
 .barra-asist span { display: block; height: 6px; border-radius: 3px; background: var(--verde); }
 .barra-asist span.baja { background: var(--rojo); }
 .accion { display: inline-block; border: 1px solid var(--borde); border-radius: 4px; padding: 6px 10px; font-size: 13px; }
+.acciones-fila { white-space: nowrap; }
+.acciones-fila .accion + .accion { margin-left: 6px; }
 .vacio { text-align: center; color: var(--gris); padding: 30px; }
 
 /* ===== Agregar jugador ===== */

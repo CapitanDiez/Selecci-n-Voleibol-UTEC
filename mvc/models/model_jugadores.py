@@ -45,22 +45,30 @@ class ModelJugadores(ModelBase):
             print(f"ERROR 204: {str(error)}")
             return []
 
-    def existeMatricula(self, matricula: str) -> bool:
-        """RF-11: la matrícula no puede estar registrada."""
+    def existeMatricula(self, matricula: str, excluir_id: int | None = None) -> bool:
+        """RF-11: la matrícula no puede estar registrada.
+        Al editar se pasa excluir_id para no contar al mismo jugador."""
         try:
-            # SELECT id FROM jugadores WHERE matricula = ?;
-            response = self.supabase.table("jugadores").select("id").eq("matricula", matricula).execute()
+            # SELECT id FROM jugadores WHERE matricula = ? [AND id <> ?];
+            consulta = self.supabase.table("jugadores").select("id").eq("matricula", matricula)
+            if excluir_id is not None:
+                consulta = consulta.neq("id", excluir_id)
+            response = consulta.execute()
             return response.data != []
         except Exception as error:
             logger.error("ERROR 205: %s", error)
             print(f"ERROR 205: {str(error)}")
             return False
 
-    def existeNumero(self, rama: str, numero_playera: int) -> bool:
-        """RF-11: el número de playera no se repite dentro de la misma rama."""
+    def existeNumero(self, rama: str, numero_playera: int, excluir_id: int | None = None) -> bool:
+        """RF-11: el número de playera no se repite dentro de la misma rama.
+        Al editar se pasa excluir_id para no contar al mismo jugador."""
         try:
-            # SELECT id FROM jugadores WHERE rama = ? AND numero_playera = ?;
-            response = self.supabase.table("jugadores").select("id").eq("rama", rama).eq("numero_playera", numero_playera).execute()
+            # SELECT id FROM jugadores WHERE rama = ? AND numero_playera = ? [AND id <> ?];
+            consulta = self.supabase.table("jugadores").select("id").eq("rama", rama).eq("numero_playera", numero_playera)
+            if excluir_id is not None:
+                consulta = consulta.neq("id", excluir_id)
+            response = consulta.execute()
             return response.data != []
         except Exception as error:
             logger.error("ERROR 206: %s", error)
@@ -77,6 +85,22 @@ class ModelJugadores(ModelBase):
         except Exception as error:
             logger.error("ERROR 207: %s", error)
             print(f"ERROR 207: {str(error)}")
+            return []
+
+    def actualizarJugador(self, id_hash: str, datos: dict[str, Any]) -> list[dict[str, Any]]:
+        """Editar jugador: actualiza sus datos. No cambia el estado (eso es RF-12)."""
+        try:
+            id = self.validarHash(id_hash)
+            if id is None:
+                return []
+            datos.pop("estado", None)
+            datos.pop("id", None)
+            # UPDATE jugadores SET ... WHERE id = ?;
+            response = self.supabase.table("jugadores").update(datos).eq("id", id).execute()
+            return cast(list[dict[str, Any]], response.data or [])
+        except Exception as error:
+            logger.error("ERROR 211: %s", error)
+            print(f"ERROR 211: {str(error)}")
             return []
 
     def cambiarEstado(self, id_hash: str, estado: str) -> list[dict[str, Any]]:

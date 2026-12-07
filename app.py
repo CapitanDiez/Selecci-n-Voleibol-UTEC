@@ -6,6 +6,7 @@ from mvc.controllers.cerrar_sesion import CerrarSesion
 from mvc.controllers.index import Index
 from mvc.controllers.lista_jugadores import ListaJugadores
 from mvc.controllers.insertar_jugador import InsertarJugador
+from mvc.controllers.editar_jugador import EditarJugador
 from mvc.controllers.cambiar_estado_jugador import CambiarEstadoJugador
 from mvc.controllers.entrenamientos import Entrenamientos
 from mvc.controllers.cancelar_entrenamiento import CancelarEntrenamiento
@@ -34,6 +35,7 @@ urls = (
     '/', 'Index',
     '/lista_jugadores', 'ListaJugadores',
     '/insertar_jugador', 'InsertarJugador',
+    '/editar_jugador/(.*)', 'EditarJugador',
     '/cambiar_estado_jugador/(.*)', 'CambiarEstadoJugador',
     '/entrenamientos', 'Entrenamientos',
     '/cancelar_entrenamiento/(.*)', 'CancelarEntrenamiento',

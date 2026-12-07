@@ -41,11 +41,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         // El nombre de la tarjeta junta nombre y apellidos
-        const nombreCompleto = [
-            document.getElementById("nombre").value.trim(),
-            document.getElementById("primer_apellido").value.trim(),
-            document.getElementById("segundo_apellido").value.trim(),
-        ].join(" ").trim();
+        // (en Editar jugador solo existe el campo "nombre" con el nombre completo)
+        const nombreCompleto = ["nombre", "primer_apellido", "segundo_apellido"]
+            .map(function (id) {
+                const campo = document.getElementById(id);
+                return campo ? campo.value.trim() : "";
+            })
+            .join(" ").replace(/\s+/g, " ").trim();
         document.getElementById("previa-nombre").textContent = nombreCompleto !== "" ? nombreCompleto : "NUEVO JUGADOR";
     }
 

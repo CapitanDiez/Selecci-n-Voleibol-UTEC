@@ -96,7 +96,8 @@ $ rol = web.config.sesion.get('rol', '')
                                 <span class="etiqueta et-baja">Baja</span>
                         </td>
                         $if rol == 'entrenador':
-                            <td>
+                            <td class="acciones-fila">
+                                <a class="accion" href="/editar_jugador/$jugador['id_hash']">Editar</a>
                                 $if jugador['estado'] == 'activo':
                                     <a class="accion texto-rojo" href="/cambiar_estado_jugador/$jugador['id_hash']">Dar de baja</a>
                                 $else:
