@@ -69,7 +69,7 @@ $def with (vista)
                             <tr>
                                 <td>
                                     <div class="jugador">
-                                        <span class="inicial">$j['iniciales']</span>
+                                        <img src="/static/fotos/$j.get('foto', 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $j['nombre']">
                                         <div><b>$j['nombre']</b><small>$j['matricula']</small></div>
                                     </div>
                                 </td>

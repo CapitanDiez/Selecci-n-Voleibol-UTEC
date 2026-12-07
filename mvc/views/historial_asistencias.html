@@ -42,7 +42,7 @@ $def with (datos, filtros, errores)
                     <tr>
                         <td>
                             <div class="jugador">
-                                <span class="inicial">$fila['iniciales']</span>
+                                <img src="/static/fotos/$(fila.get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $fila['nombre']">
                                 <div><b>$fila['nombre']</b><small>$fila['matricula']</small></div>
                             </div>
                         </td>
