@@ -129,7 +129,18 @@ a { color: inherit; text-decoration: none; }
 .password-toggle .ojo-linea { display: block; }
 .password-toggle.is-visible .ojo-linea { display: none; }
 
-/* ===== Login ===== */
+/* Fechas visibles siempre en formato día/mes/año */
+.fecha-control { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
+.fecha-control .fecha-texto { width: 100%; min-width: 0; padding-right: 48px; border: 1px solid var(--borde); border-radius: 4px; background: #ffffff; font-family: inherit; font-size: 14px; }
+.fecha-control .fecha-calendario { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6b7090; cursor: pointer; }
+.fecha-control .fecha-calendario:hover { background: #f0f1f7; color: var(--azul); }
+.fecha-control .fecha-calendario:focus-visible { outline: 2px solid var(--azul-boton); outline-offset: 1px; }
+.fecha-control .fecha-calendario svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fecha-control input.fecha-calendario-nativo, form.filtros .fecha-control > input[type="date"].fecha-calendario-nativo { position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+.fecha-control:focus-within .fecha-texto { border-color: var(--azul-boton); outline: 2px solid rgba(31, 55, 151, 0.16); }
+form.filtros .fecha-control, .filtros-reporte .fecha-control { width: auto; flex: 0 1 175px; }
+form.filtros .fecha-control .fecha-texto, .filtros-reporte .fecha-control .fecha-texto { padding: 9px 42px 9px 10px; }
+
 /* ===== Login ===== */
 .login { display: grid; grid-template-columns: minmax(320px, 620px) 1fr; min-height: 100vh; }
 .login-panel { background: linear-gradient(160deg, #233a5e, #2a4d6e); color: #ffffff; padding: 60px; display: flex; flex-direction: column; }
@@ -257,3 +268,37 @@ form.filtros .boton { margin-left: auto; }
 }
 .formulario .grupo { display: inline-flex; margin: 12px 0; }
 .formulario .tabla { margin-top: 6px; }
+
+
+/* Perfil de usuario */
+.usuario { text-decoration: none; cursor: pointer; transition: background-color .2s ease; }
+.usuario:hover, .usuario:focus-visible { background: #303c85; }
+.usuario:focus-visible { outline: 3px solid #51b52e; outline-offset: -3px; }
+.perfil-contenido { padding-top: 22px; }
+.perfil-columnas { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(320px, 1.15fr); gap: 22px; align-items: start; }
+.perfil-tarjeta { overflow: hidden; }
+.perfil-datos { padding: 28px; }
+.perfil-avatar { width: 76px; height: 76px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; border-radius: 50%; background: var(--verde); color: #fff; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--verde); font-size: 24px; font-weight: 700; }
+.perfil-campo { padding: 14px 0; border-top: 1px solid #edf0f6; overflow-wrap: anywhere; }
+.perfil-campo span { display: block; margin-bottom: 5px; color: var(--gris); font-size: 13px; }
+.perfil-campo b { color: var(--azul); font-size: 15px; }
+.perfil-formulario { padding: 24px; }
+.perfil-formulario .nota { margin: -8px 0 14px; }
+.perfil-formulario button { margin-top: 10px; }
+@media (max-width: 760px) { .perfil-columnas { grid-template-columns: 1fr; } }
+
+
+/* Campos de contraseña en perfil y pantalla de acceso */
+.perfil-formulario > label:first-child { margin-top: 0; }
+.perfil-formulario > label { margin-top: 18px; }
+.perfil-formulario .password-wrap { margin-bottom: 4px; }
+.perfil-formulario .nota { display: block; margin: 6px 0 12px; line-height: 1.45; }
+.perfil-formulario .password-wrap input, .login-caja .password-wrap input { padding-right: 50px; }
+.login-ayuda { display: flex; justify-content: flex-end; margin: -2px 0 14px; }
+.login-cambiar-toggle { padding: 4px 0; color: var(--azul-boton); }
+.login-cambiar-toggle:hover { color: var(--verde-oscuro); }
+.form-cambio { border-top: 1px solid #edf0f6; margin-top: 12px; padding-top: 18px; }
+.form-cambio[hidden], #form-login[hidden] { display: none; }
+.form-cambio h2 { margin: 0 0 8px; font-size: 19px; }
+.form-cambio p { margin-bottom: 14px; line-height: 1.45; }
+.form-cambio .nota { display: block; margin: 6px 0 12px; }

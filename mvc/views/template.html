@@ -3,12 +3,12 @@ $ sesion = web.config.sesion
 $ rol = sesion.get('rol', '')
 $ nombre = sesion.get('nombre', '')
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestor de Voleibol - UTEC</title>
-        <link rel="stylesheet" href="/static/css/style.css?v=20261207-editar-jugador">
+        <link rel="stylesheet" href="/static/css/style.css?v=20261207-ojito">
     </head>
     <body>
         <aside class="menu">
@@ -21,7 +21,7 @@ $ nombre = sesion.get('nombre', '')
                 $ ruta = web.ctx.path
                 $for enlace, texto, roles in [('/lista_jugadores', 'Jugadores', ['entrenador', 'capitan', 'coordinacion']), ('/entrenamientos', 'Entrenamientos', ['entrenador']), ('/pase_lista', 'Pase de lista', ['entrenador', 'capitan']), ('/historial_asistencias', 'Historial de asistencias', ['entrenador']), ('/partidos', 'Partidos y torneos', ['entrenador', 'capitan']), ('/reportes', 'Reportes', ['entrenador', 'coordinacion'])]:
                     $if rol in roles:
-                        $if ruta.startswith(enlace) or (enlace == '/lista_jugadores' and (ruta.startswith('/insertar_jugador') or ruta.startswith('/editar_jugador') or ruta.startswith('/cambiar_estado'))) or (enlace == '/partidos' and (ruta.startswith('/registrar_') or ruta.startswith('/disponibilidad') or ruta.startswith('/convocatoria'))) or (enlace == '/entrenamientos' and ruta.startswith('/cancelar_entrenamiento')):
+                        $if ruta.startswith(enlace) or (enlace == '/lista_jugadores' and (ruta.startswith('/insertar_jugador') or ruta.startswith('/editar_jugador') or ruta.startswith('/cambiar_estado'))) or (enlace == '/partidos' and (ruta.startswith('/registrar_') or ruta.startswith('/disponibilidad') or ruta.startswith('/convocatoria') or ruta.startswith('/editar_competencia'))) or (enlace == '/entrenamientos' and ruta.startswith('/cancelar_entrenamiento')):
                             <a class="activo" href="$enlace">$texto</a>
                         $else:
                             <a href="$enlace">$texto</a>
@@ -30,10 +30,10 @@ $ nombre = sesion.get('nombre', '')
         </aside>
 
         <header class="barra">
-            <div class="usuario">
+            <a class="usuario" href="/perfil" title="Ver perfil y cambiar contraseña" aria-label="Ver perfil de $nombre">
                 <div class="avatar">$nombre[:2].upper()</div>
                 <div><b>$nombre.upper()</b><small>$rol</small></div>
-            </div>
+            </a>
         </header>
 
         <main class="principal">
@@ -45,6 +45,6 @@ $ nombre = sesion.get('nombre', '')
             <span>Gestor de Voleibol · <b>UTec Tulancingo</b></span>
         </footer>
 
-        <script src="/static/js/script.js?v=20261207-editar-jugador"></script>
+        <script src="/static/js/script.js?v=20261207-ojito"></script>
     </body>
 </html>

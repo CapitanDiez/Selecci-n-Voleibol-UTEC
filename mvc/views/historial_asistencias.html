@@ -16,14 +16,16 @@ $def with (datos, filtros, errores)
                     <label><input type="radio" name="rama" value="$valor"><span>$texto</span></label>
         </div>
         <span>Periodo</span>
-        <input type="date" name="desde" value="$filtros.desde">
+        <input type="date" name="desde" value="$filtros.desde" min="2020-01-01" max="$datos['hoy']">
         <span>al</span>
-        <input type="date" name="hasta" value="$filtros.hasta">
+        <input type="date" name="hasta" value="$filtros.hasta" min="2020-01-01" max="$datos['hoy']">
         <button type="submit" class="boton boton-verde">Aplicar</button>
     </form>
 
     $for error in errores:
         <div class="error">$error</div>
+    $if datos.get('periodo', '') != '':
+        <div class="info">$datos['periodo'] · Rama $filtros.rama</div>
 
     <div class="tarjetas">
         <article class="tarjeta dato"><small>Entrenamientos</small><p><b class="azul">$datos['realizados']</b>realizados</p></article>
@@ -32,45 +34,50 @@ $def with (datos, filtros, errores)
         <article class="tarjeta dato"><small>Posible baja</small><p><b class="naranja">$datos['posibles_bajas']</b>jugadores</p></article>
     </div>
 
-    <article class="tarjeta">
-        <table class="tabla">
-            <thead>
-                <tr><th>JUGADOR</th><th>ASISTENCIAS</th><th>FALTAS</th><th>JUSTIFICADAS</th><th>PORCENTAJE</th><th>ALERTA</th></tr>
-            </thead>
-            <tbody>
-                $for fila in datos['filas']:
-                    <tr>
-                        <td>
-                            <div class="jugador">
-                                <img src="/static/fotos/$(fila.get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $fila['nombre']">
-                                <div><b>$fila['nombre']</b><small>$fila['matricula']</small></div>
-                            </div>
-                        </td>
-                        <td class="verde"><b>$fila['presentes']</b></td>
-                        <td class="texto-rojo"><b>$fila['faltas']</b></td>
-                        <td class="naranja"><b>$fila['justificadas']</b></td>
-                        <td>
-                            $if fila['total'] == 0:
-                                <span class="gris">Sin registros</span>
-                            $elif fila['cumple_asistencia']:
-                                <span class="barra-asist"><span style="width: $fila['porcentaje']%;"></span></span>
-                            $else:
-                                <span class="barra-asist"><span class="baja" style="width: $fila['porcentaje']%;"></span></span>
-                            $if fila['total'] > 0:
-                                <b>$fila['porcentaje']%</b>
-                        </td>
-                        <td>
-                            $if fila['alerta'] == 'Posible baja':
-                                <span class="etiqueta et-posible">Posible baja</span>
-                            $elif fila['alerta'] == 'Revisar':
-                                <span class="etiqueta et-azul">Revisar</span>
-                            $else:
-                                —
-                        </td>
-                    </tr>
-            </tbody>
-        </table>
-        $if datos['filas'] == []:
-            <p class="vacio">No hay jugadores activos en esta rama.</p>
-    </article>
+    $if datos['realizados'] == 0 and errores == []:
+        <article class="tarjeta">
+            <p class="vacio">No hay pase de lista registrado en este periodo.</p>
+        </article>
+    $else:
+        <article class="tarjeta">
+            <table class="tabla">
+                <thead>
+                    <tr><th>JUGADOR</th><th>ASISTENCIAS</th><th>FALTAS</th><th>JUSTIFICADAS</th><th>PORCENTAJE</th><th>ALERTA</th></tr>
+                </thead>
+                <tbody>
+                    $for fila in datos['filas']:
+                        <tr>
+                            <td>
+                                <div class="jugador">
+                                    <img src="/static/fotos/$(fila.get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $fila['nombre']">
+                                    <div><b>$fila['nombre']</b><small>$fila['matricula']</small></div>
+                                </div>
+                            </td>
+                            <td class="verde"><b>$fila['presentes']</b></td>
+                            <td class="texto-rojo"><b>$fila['faltas']</b></td>
+                            <td class="naranja"><b>$fila['justificadas']</b></td>
+                            <td>
+                                $if fila['total'] == 0:
+                                    <span class="gris">Sin registros</span>
+                                $elif fila['cumple_asistencia']:
+                                    <span class="barra-asist"><span style="width: $fila['porcentaje']%;"></span></span>
+                                $else:
+                                    <span class="barra-asist"><span class="baja" style="width: $fila['porcentaje']%;"></span></span>
+                                $if fila['total'] > 0:
+                                    <b>$fila['porcentaje']%</b>
+                            </td>
+                            <td>
+                                $if fila['alerta'] == 'Posible baja':
+                                    <span class="etiqueta et-posible">Posible baja</span>
+                                $elif fila['alerta'] == 'Revisar':
+                                    <span class="etiqueta et-azul">Revisar</span>
+                                $else:
+                                    —
+                            </td>
+                        </tr>
+                </tbody>
+            </table>
+            $if datos['filas'] == []:
+                <p class="vacio">No hay jugadores activos en esta rama.</p>
+        </article>
 </section>

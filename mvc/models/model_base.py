@@ -85,27 +85,24 @@ def aFecha(texto: str) -> date | None:
 
 
 def fechaCorta(texto: str) -> str:
-    """'2026-11-03' -> '3 nov'"""
+    """'2026-11-03' -> '03/11/2026' (día/mes/año)"""
     fecha = aFecha(texto)
     if fecha is None:
         return texto
-    return f"{fecha.day} {MESES[fecha.month - 1]}"
+    return f"{fecha.day:02d}/{fecha.month:02d}/{fecha.year}"
 
 
 def fechaConDia(texto: str) -> str:
-    """'2026-11-03' -> 'Martes 3 nov'"""
+    """'2026-11-03' -> 'Martes 03/11/2026'"""
     fecha = aFecha(texto)
     if fecha is None:
         return texto
-    return f"{DIAS[fecha.weekday()]} {fecha.day} {MESES[fecha.month - 1]}"
+    return f"{DIAS[fecha.weekday()]} {fechaCorta(texto)}"
 
 
 def fechaLarga(texto: str) -> str:
-    """'2026-11-03' -> 'Martes 3 de noviembre'"""
-    fecha = aFecha(texto)
-    if fecha is None:
-        return texto
-    return f"{DIAS[fecha.weekday()]} {fecha.day} de {MESES_LARGOS[fecha.month - 1]}"
+    """'2026-11-03' -> 'Martes 03/11/2026'"""
+    return fechaConDia(texto)
 
 
 def hora(texto: str) -> str:

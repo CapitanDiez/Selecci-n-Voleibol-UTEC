@@ -11,7 +11,7 @@ from mvc.models.model_entrenamientos import (
     HORA_EXTRA_FIN,
 )
 from mvc.models.model_asistencias import ModelAsistencias
-from mvc.models.model_base import hoy, lunesDeSemana, aFecha, fechaConDia, hora, DIAS, MESES_LARGOS
+from mvc.models.model_base import hoy, lunesDeSemana, aFecha, fechaConDia, fechaCorta, hora, DIAS
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
                     texto = f"{clase['inicio']} – {clase['fin']}"
             horario.append({"dia": DIAS[dia].upper(), "texto": texto})
 
-        titulo_semana = f"{lunes.day} al {domingo.day} de {MESES_LARGOS[domingo.month - 1]}"
+        titulo_semana = f"{fechaCorta(lunes.isoformat())} al {fechaCorta(domingo.isoformat())}"
         titulo_sabado = fechaConDia(sabado.isoformat())
 
         entrenamientos = model_entrenamientos.obtenerEntrenamientos(lunes.isoformat(), domingo.isoformat())

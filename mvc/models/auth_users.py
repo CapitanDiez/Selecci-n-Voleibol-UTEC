@@ -41,6 +41,17 @@ class AuthUsers:
             print(f"ERROR 101: {str(error)}")
             return None
 
+    def cambiarContrasena(self, email: str, actual: str, nueva: str) -> bool:
+        """Verifica la contraseña actual y actualiza la contraseña en Supabase Auth."""
+        try:
+            self.supabase.auth.sign_in_with_password({"email": email, "password": actual})
+            self.supabase.auth.update_user({"password": nueva})
+            return True
+        except Exception:
+            # No registrar credenciales ni datos sensibles del formulario.
+            logger.warning("No se pudo cambiar la contraseña de la cuenta %s", email)
+            return False
+
     def registrarUsuario(self, email: str, password: str) -> str | None:
         """Registra un usuario nuevo en Supabase Authentication (igual que el del profesor)."""
         try:
