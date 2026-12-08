@@ -129,7 +129,18 @@ a { color: inherit; text-decoration: none; }
 .password-toggle .ojo-linea { display: block; }
 .password-toggle.is-visible .ojo-linea { display: none; }
 
-/* ===== Login ===== */
+/* Fechas visibles siempre en formato día/mes/año */
+.fecha-control { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
+.fecha-control .fecha-texto { width: 100%; min-width: 0; padding-right: 48px; border: 1px solid var(--borde); border-radius: 4px; background: #ffffff; font-family: inherit; font-size: 14px; }
+.fecha-control .fecha-calendario { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #6b7090; cursor: pointer; }
+.fecha-control .fecha-calendario:hover { background: #f0f1f7; color: var(--azul); }
+.fecha-control .fecha-calendario:focus-visible { outline: 2px solid var(--azul-boton); outline-offset: 1px; }
+.fecha-control .fecha-calendario svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fecha-control input.fecha-calendario-nativo, form.filtros .fecha-control > input[type="date"].fecha-calendario-nativo { position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+.fecha-control:focus-within .fecha-texto { border-color: var(--azul-boton); outline: 2px solid rgba(31, 55, 151, 0.16); }
+form.filtros .fecha-control, .filtros-reporte .fecha-control { width: auto; flex: 0 1 175px; }
+form.filtros .fecha-control .fecha-texto, .filtros-reporte .fecha-control .fecha-texto { padding: 9px 42px 9px 10px; }
+
 /* ===== Login ===== */
 .login { display: grid; grid-template-columns: minmax(320px, 620px) 1fr; min-height: 100vh; }
 .login-panel { background: linear-gradient(160deg, #233a5e, #2a4d6e); color: #ffffff; padding: 60px; display: flex; flex-direction: column; }
