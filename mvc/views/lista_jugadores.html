@@ -23,7 +23,7 @@ $ rol = web.config.sesion.get('rol', '')
         </article>
         <article class="tarjeta dato">
             <small>Posible baja</small>
-            <p><b class="naranja">$datos['posibles_bajas']</b>sin asistir 3 semanas</p>
+            <p><b class="naranja">$datos['posibles_bajas']</b>menos de 80 % de asistencia</p>
         </article>
     </div>
 
@@ -81,7 +81,7 @@ $ rol = web.config.sesion.get('rol', '')
                         <td>$jugador['posicion'].capitalize()</td>
                         <td class="numero">#$jugador['numero_playera']</td>
                         <td>
-                            $if jugador['porcentaje'] >= 60:
+                            $if jugador['cumple_asistencia']:
                                 <span class="barra-asist"><span style="width: $jugador['porcentaje']%;"></span></span>
                             $else:
                                 <span class="barra-asist"><span class="baja" style="width: $jugador['porcentaje']%;"></span></span>

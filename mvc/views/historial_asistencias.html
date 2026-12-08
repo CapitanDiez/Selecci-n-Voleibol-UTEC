@@ -52,7 +52,7 @@ $def with (datos, filtros, errores)
                         <td>
                             $if fila['total'] == 0:
                                 <span class="gris">Sin registros</span>
-                            $elif fila['porcentaje'] >= 60:
+                            $elif fila['cumple_asistencia']:
                                 <span class="barra-asist"><span style="width: $fila['porcentaje']%;"></span></span>
                             $else:
                                 <span class="barra-asist"><span class="baja" style="width: $fila['porcentaje']%;"></span></span>

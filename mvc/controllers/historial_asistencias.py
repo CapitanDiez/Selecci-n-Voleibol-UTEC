@@ -76,6 +76,7 @@ def historialPorJugador(rama: str, desde: str, hasta: str) -> dict[str, Any]:
             "id": j["id"],
             "nombre": j["nombre"],
             "matricula": j["matricula"],
+            "foto": j.get("foto") or "default.png",
             "numero": j["numero_playera"],
             "iniciales": iniciales.upper(),
             "alerta": alerta,

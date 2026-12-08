@@ -53,12 +53,18 @@ class ModelAsistencias(ModelBase):
             return False
 
 
+# RF-13: asistencia mínima. Con este porcentaje o más el jugador cumple (verde);
+# con menos pasa a "posible baja" (rojo)
+LIMITE_ASISTENCIA = 80
+
+
 def resumenJugador(registros: list[dict[str, Any]]) -> dict[str, Any]:
     """
     Calcula los datos de un jugador con sus registros de asistencia
     (deben venir del más reciente al más antiguo).
     RF-06: porcentaje = (presente + justificada) / total * 100. La justificada no cuenta como falta.
-    RF-13: posible baja si no tiene ningún 'presente' en sus últimos 12 entrenamientos.
+    RF-13: posible baja si su asistencia es menor al 80 % (la justificada no cuenta como falta),
+    o si no tiene ningún 'presente' en sus últimos 12 entrenamientos.
     """
     presentes = 0
     faltas = 0
@@ -72,16 +78,22 @@ def resumenJugador(registros: list[dict[str, Any]]) -> dict[str, Any]:
             justificadas = justificadas + 1
 
     total = len(registros)
+    # Se trunca para no mostrar 80 % a quien tiene 79.6 % (no cumple)
+    asistencia = 100.0
     porcentaje = 0
     if total > 0:
-        porcentaje = round((presentes + justificadas) * 100 / total)
+        asistencia = (presentes + justificadas) * 100 / total
+        porcentaje = int(asistencia)
+
+    # Sin registros todavía no hay faltas, así que cumple
+    cumple_asistencia = asistencia >= LIMITE_ASISTENCIA
 
     ultimos = registros[:12]
     asistio_ultimos = False
     for registro in ultimos:
         if registro["estado"] == "presente":
             asistio_ultimos = True
-    posible_baja = len(ultimos) == 12 and not asistio_ultimos
+    posible_baja = (not cumple_asistencia) or (len(ultimos) == 12 and not asistio_ultimos)
 
     return {
         "presentes": presentes,
@@ -89,5 +101,6 @@ def resumenJugador(registros: list[dict[str, Any]]) -> dict[str, Any]:
         "justificadas": justificadas,
         "total": total,
         "porcentaje": porcentaje,
+        "cumple_asistencia": cumple_asistencia,
         "posible_baja": posible_baja,
     }

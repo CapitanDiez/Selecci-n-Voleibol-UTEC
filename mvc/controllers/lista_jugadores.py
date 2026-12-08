@@ -3,6 +3,7 @@ import logging
 from typing import Any
 from mvc.models.auth_users import AuthUsers
 from mvc.models.model_jugadores import ModelJugadores
+from mvc.models.model_asistencias import resumenJugador
 
 logger = logging.getLogger(__name__)
 
@@ -39,26 +40,16 @@ class ListaJugadores:
                     if asistencia["jugador_id"] == jugador["id"]:
                         registros.append(asistencia)
 
-                # RF-06: porcentaje de asistencia (la falta justificada no cuenta como falta)
-                asistio = 0
-                for registro in registros:
-                    if registro["estado"] != "falta":
-                        asistio = asistio + 1
-                porcentaje = 0
-                if len(registros) > 0:
-                    porcentaje = round(asistio * 100 / len(registros))
+                # RF-06 y RF-13: misma regla que Historial y Reportes (model_asistencias.resumenJugador)
+                # Posible baja: menos de 80 % de asistencia, o ningún 'presente' en sus últimos 12 entrenamientos
+                resumen = resumenJugador(registros)
+                porcentaje = resumen["porcentaje"]
                 jugador["porcentaje"] = porcentaje
-
-                # RF-13: posible baja si no asistió a ninguno de sus últimos 12 entrenamientos
-                ultimos = registros[:12]
-                presente = False
-                for registro in ultimos:
-                    if registro["estado"] == "presente":
-                        presente = True
+                jugador["cumple_asistencia"] = resumen["cumple_asistencia"]
 
                 if jugador["estado"] == "baja":
                     jugador["situacion"] = "baja"
-                elif len(ultimos) == 12 and not presente:
+                elif resumen["posible_baja"]:
                     jugador["situacion"] = "posible baja"
                     datos["posibles_bajas"] = datos["posibles_bajas"] + 1
                 else:
