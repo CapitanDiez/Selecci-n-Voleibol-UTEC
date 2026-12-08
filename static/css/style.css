@@ -268,3 +268,21 @@ form.filtros .boton { margin-left: auto; }
 }
 .formulario .grupo { display: inline-flex; margin: 12px 0; }
 .formulario .tabla { margin-top: 6px; }
+
+
+/* Perfil de usuario */
+.usuario { text-decoration: none; cursor: pointer; transition: background-color .2s ease; }
+.usuario:hover, .usuario:focus-visible { background: #303c85; }
+.usuario:focus-visible { outline: 3px solid #51b52e; outline-offset: -3px; }
+.perfil-contenido { padding-top: 22px; }
+.perfil-columnas { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(320px, 1.15fr); gap: 22px; align-items: start; }
+.perfil-tarjeta { overflow: hidden; }
+.perfil-datos { padding: 28px; }
+.perfil-avatar { width: 76px; height: 76px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; border-radius: 50%; background: var(--verde); color: #fff; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--verde); font-size: 24px; font-weight: 700; }
+.perfil-campo { padding: 14px 0; border-top: 1px solid #edf0f6; overflow-wrap: anywhere; }
+.perfil-campo span { display: block; margin-bottom: 5px; color: var(--gris); font-size: 13px; }
+.perfil-campo b { color: var(--azul); font-size: 15px; }
+.perfil-formulario { padding: 24px; }
+.perfil-formulario .nota { margin: -8px 0 14px; }
+.perfil-formulario button { margin-top: 10px; }
+@media (max-width: 760px) { .perfil-columnas { grid-template-columns: 1fr; } }

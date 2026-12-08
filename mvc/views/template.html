@@ -8,7 +8,7 @@ $ nombre = sesion.get('nombre', '')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestor de Voleibol - UTEC</title>
-        <link rel="stylesheet" href="/static/css/style.css?v=20261207-fechas-dma">
+        <link rel="stylesheet" href="/static/css/style.css?v=20261207-perfil">
     </head>
     <body>
         <aside class="menu">
@@ -30,10 +30,10 @@ $ nombre = sesion.get('nombre', '')
         </aside>
 
         <header class="barra">
-            <div class="usuario">
+            <a class="usuario" href="/perfil" title="Ver perfil y cambiar contraseña" aria-label="Ver perfil de $nombre">
                 <div class="avatar">$nombre[:2].upper()</div>
                 <div><b>$nombre.upper()</b><small>$rol</small></div>
-            </div>
+            </a>
         </header>
 
         <main class="principal">

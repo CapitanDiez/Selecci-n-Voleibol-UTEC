@@ -1,0 +1,42 @@
+$def with (usuario, mensaje, error)
+
+<section class="encabezado">
+    <h1>MI PERFIL</h1>
+    <span class="migas">Inicio › Perfil</span>
+</section>
+
+<section class="contenido sin-banner perfil-contenido">
+    $if mensaje:
+        <div class="aviso">$mensaje</div>
+    $if error:
+        <div class="error">$error</div>
+
+    <div class="perfil-columnas">
+        <article class="tarjeta perfil-tarjeta">
+            <h4 class="titulo-azul">DATOS DE LA CUENTA</h4>
+            <div class="perfil-datos">
+                <div class="perfil-avatar">$usuario['nombre'][:2].upper()</div>
+                <div class="perfil-campo"><span>Nombre</span><b>$usuario['nombre']</b></div>
+                <div class="perfil-campo"><span>Correo</span><b>$usuario['email']</b></div>
+                <div class="perfil-campo"><span>Rol</span><b>$usuario['rol']</b></div>
+            </div>
+        </article>
+
+        <article class="tarjeta perfil-tarjeta">
+            <h4 class="titulo-verde">CAMBIAR CONTRASEÑA</h4>
+            <form class="formulario perfil-formulario" method="POST" action="/perfil">
+                <label for="contrasena_actual">Contraseña actual *</label>
+                <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required>
+
+                <label for="contrasena_nueva">Nueva contraseña *</label>
+                <input type="password" id="contrasena_nueva" name="contrasena_nueva" minlength="8" autocomplete="new-password" required>
+                <small class="nota">Debe tener al menos 8 caracteres.</small>
+
+                <label for="confirmar_contrasena">Confirmar nueva contraseña *</label>
+                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" minlength="8" autocomplete="new-password" required>
+
+                <button type="submit" class="boton boton-verde ancho">Actualizar contraseña</button>
+            </form>
+        </article>
+    </div>
+</section>
