@@ -26,14 +26,23 @@ $def with (usuario, mensaje, error)
             <h4 class="titulo-verde">CAMBIAR CONTRASEÑA</h4>
             <form class="formulario perfil-formulario" method="POST" action="/perfil">
                 <label for="contrasena_actual">Contraseña actual *</label>
-                <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required>
+                <div class="password-wrap">
+                    <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle" data-target="contrasena_actual" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle><path class="ojo-linea" d="M3 3l18 18"></path></svg></button>
+                </div>
 
                 <label for="contrasena_nueva">Nueva contraseña *</label>
-                <input type="password" id="contrasena_nueva" name="contrasena_nueva" minlength="8" autocomplete="new-password" required>
+                <div class="password-wrap">
+                    <input type="password" id="contrasena_nueva" name="contrasena_nueva" minlength="8" autocomplete="new-password" required>
+                    <button type="button" class="password-toggle" data-target="contrasena_nueva" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle><path class="ojo-linea" d="M3 3l18 18"></path></svg></button>
+                </div>
                 <small class="nota">Debe tener al menos 8 caracteres.</small>
 
                 <label for="confirmar_contrasena">Confirmar nueva contraseña *</label>
-                <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" minlength="8" autocomplete="new-password" required>
+                <div class="password-wrap">
+                    <input type="password" id="confirmar_contrasena" name="confirmar_contrasena" minlength="8" autocomplete="new-password" required>
+                    <button type="button" class="password-toggle" data-target="confirmar_contrasena" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle><path class="ojo-linea" d="M3 3l18 18"></path></svg></button>
+                </div>
 
                 <button type="submit" class="boton boton-verde ancho">Actualizar contraseña</button>
             </form>

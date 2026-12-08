@@ -13,11 +13,29 @@ class Login:
     """RF-01: inicio de sesión con Supabase Authentication."""
 
     def GET(self):
-        return render_login.login("", "")  # type: ignore
+        return render_login.login("", "", False)  # type: ignore
 
     def POST(self):
-        formulario = web.input(email="", password="")
+        formulario = web.input(email="", password="", accion="login", actual="", nueva="", confirmar="")
         email: str = formulario.email.strip()
+
+        if formulario.accion == "cambiar_contrasena":
+            actual: str = formulario.actual
+            nueva: str = formulario.nueva
+            confirmar: str = formulario.confirmar
+            if not email or not actual or not nueva or not confirmar:
+                return render_login.login("Completa todos los campos para cambiar la contraseña", "error", True)  # type: ignore
+            if len(nueva) < 8:
+                return render_login.login("La nueva contraseña debe tener al menos 8 caracteres", "error", True)  # type: ignore
+            if nueva != confirmar:
+                return render_login.login("La confirmación no coincide con la nueva contraseña", "error", True)  # type: ignore
+            if actual == nueva:
+                return render_login.login("La nueva contraseña debe ser distinta a la actual", "error", True)  # type: ignore
+            if not AuthUsers().cambiarContrasena(email, actual, nueva):
+                return render_login.login("No se pudo cambiar. Verifica tu correo y contraseña actual", "error", True)  # type: ignore
+            logger.info("Contraseña actualizada desde iniciar sesión para la cuenta %s", email)
+            return render_login.login("Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión", "aviso", False)  # type: ignore
+
         password: str = formulario.password
 
         try:

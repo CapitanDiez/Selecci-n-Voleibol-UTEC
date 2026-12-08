@@ -286,3 +286,19 @@ form.filtros .boton { margin-left: auto; }
 .perfil-formulario .nota { margin: -8px 0 14px; }
 .perfil-formulario button { margin-top: 10px; }
 @media (max-width: 760px) { .perfil-columnas { grid-template-columns: 1fr; } }
+
+
+/* Campos de contraseña en perfil y pantalla de acceso */
+.perfil-formulario > label:first-child { margin-top: 0; }
+.perfil-formulario > label { margin-top: 18px; }
+.perfil-formulario .password-wrap { margin-bottom: 4px; }
+.perfil-formulario .nota { display: block; margin: 6px 0 12px; line-height: 1.45; }
+.perfil-formulario .password-wrap input, .login-caja .password-wrap input { padding-right: 50px; }
+.login-ayuda { display: flex; justify-content: flex-end; margin: -2px 0 14px; }
+.login-cambiar-toggle { padding: 4px 0; color: var(--azul-boton); }
+.login-cambiar-toggle:hover { color: var(--verde-oscuro); }
+.form-cambio { border-top: 1px solid #edf0f6; margin-top: 12px; padding-top: 18px; }
+.form-cambio[hidden], #form-login[hidden] { display: none; }
+.form-cambio h2 { margin: 0 0 8px; font-size: 19px; }
+.form-cambio p { margin-bottom: 14px; line-height: 1.45; }
+.form-cambio .nota { display: block; margin: 6px 0 12px; }

@@ -116,20 +116,35 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-// Inicio de sesión: alterna la visibilidad de la contraseña sin salir del campo.
+// Alterna la visibilidad de cada contraseña sin perder el foco del campo.
 document.addEventListener("DOMContentLoaded", function () {
-    const password = document.getElementById("password");
-    const toggle = document.getElementById("password-toggle");
-    if (!password || !toggle) {
-        return;
-    }
-    toggle.addEventListener("click", function () {
-        const mostrar = password.type === "password";
-        password.type = mostrar ? "text" : "password";
-        toggle.classList.toggle("is-visible", mostrar);
-        toggle.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
-        toggle.setAttribute("aria-pressed", String(mostrar));
+    document.querySelectorAll(".password-toggle[data-target]").forEach(function (toggle) {
+        toggle.addEventListener("click", function () {
+            const password = document.getElementById(toggle.dataset.target);
+            if (!password) return;
+            const mostrar = password.type === "password";
+            password.type = mostrar ? "text" : "password";
+            toggle.classList.toggle("is-visible", mostrar);
+            toggle.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+            toggle.setAttribute("aria-pressed", String(mostrar));
+            password.focus();
+        });
     });
+
+    const toggleCambio = document.getElementById("mostrar-cambio");
+    const formLogin = document.getElementById("form-login");
+    const formCambio = document.getElementById("form-cambio");
+    if (toggleCambio && formLogin && formCambio) {
+        toggleCambio.addEventListener("click", function () {
+            const mostrar = formCambio.hidden;
+            formCambio.hidden = !mostrar;
+            formLogin.hidden = mostrar;
+            toggleCambio.setAttribute("aria-expanded", String(mostrar));
+            toggleCambio.textContent = mostrar ? "Volver a iniciar sesión" : "¿Olvidaste tu contraseña?";
+            if (mostrar) formCambio.querySelector("input[type=email]").focus();
+            else formLogin.querySelector("input[type=email]").focus();
+        });
+    }
 });
 
 // Gestor de Voleibol - JavaScript vanilla
