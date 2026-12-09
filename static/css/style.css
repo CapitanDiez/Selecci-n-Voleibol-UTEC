@@ -413,3 +413,12 @@ form.filtros .boton { margin-left: auto; }
 .perfil-foto-form { padding: 0 0 18px; border-bottom: 1px solid #edf0f6; margin-bottom: 18px; }
 .perfil-foto-form label { display: block; margin-bottom: 6px; font-size: 14px; }
 .perfil-foto-form input[type="file"] { display: block; width: 100%; max-width: 100%; padding: 9px; border: 1px solid var(--borde); border-radius: 4px; background: #fff; font: inherit; }
+
+
+/* Confirmación de cierre de sesión */
+.confirmar-sesion { width: min(420px, calc(100% - 32px)); padding: 26px; border: 0; border-radius: 10px; color: #1d2241; box-shadow: 0 18px 55px rgba(15, 20, 55, .28); }
+.confirmar-sesion::backdrop { background: rgba(15, 20, 55, .52); }
+.confirmar-sesion h2 { margin: 0 0 10px; color: var(--azul); font-size: 20px; }
+.confirmar-sesion p { margin: 0 0 22px; color: #6b7090; line-height: 1.5; }
+.confirmar-sesion-acciones { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 420px) { .confirmar-sesion { padding: 22px 18px; } .confirmar-sesion-acciones { flex-direction: column-reverse; } .confirmar-sesion-acciones .boton { width: 100%; } }

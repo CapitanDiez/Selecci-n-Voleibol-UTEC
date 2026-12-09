@@ -8,7 +8,7 @@ $ nombre = sesion.get('nombre', '')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestor de Voleibol - UTEC</title>
-        <link rel="stylesheet" href="/static/css/style.css?v=20261209-profile-photo">
+        <link rel="stylesheet" href="/static/css/style.css?v=20261209-confirmar-cierre">
     </head>
     <body>
         <aside class="menu" id="menu-lateral">
@@ -26,7 +26,7 @@ $ nombre = sesion.get('nombre', '')
                         $else:
                             <a href="$enlace">$texto</a>
             </nav>
-            <a class="salir" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+            <a class="salir js-confirmar-cierre" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
         </aside>
         <button class="menu-overlay" id="menu-overlay" type="button" aria-label="Cerrar menú" hidden></button>
 
@@ -49,6 +49,15 @@ $ nombre = sesion.get('nombre', '')
             <span>Gestor de Voleibol · <b>UTec Tulancingo</b></span>
         </footer>
 
-        <script src="/static/js/script.js?v=20261209-profile-photo"></script>
+        <dialog class="confirmar-sesion" id="confirmar-sesion" aria-labelledby="confirmar-sesion-titulo">
+            <h2 id="confirmar-sesion-titulo">¿Cerrar sesión?</h2>
+            <p>¿Seguro que quieres salir de tu cuenta?</p>
+            <div class="confirmar-sesion-acciones">
+                <button class="boton boton-blanco" id="cancelar-cierre-sesion" type="button">No</button>
+                <button class="boton boton-rojo" id="aceptar-cierre-sesion" type="button">Sí, cerrar sesión</button>
+            </div>
+        </dialog>
+
+        <script src="/static/js/script.js?v=20261209-confirmar-cierre"></script>
     </body>
 </html>

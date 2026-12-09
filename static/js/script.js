@@ -301,3 +301,32 @@ document.addEventListener("DOMContentLoaded", function () {
         if (iniciales) iniciales.hidden = true;
     });
 });
+
+
+// Confirma el cierre de sesión desde la barra lateral o el perfil.
+document.addEventListener("DOMContentLoaded", function () {
+    const dialogo = document.getElementById("confirmar-sesion");
+    const cancelar = document.getElementById("cancelar-cierre-sesion");
+    const aceptar = document.getElementById("aceptar-cierre-sesion");
+    if (!dialogo || !cancelar || !aceptar) return;
+
+    let destinoCierre = "";
+    document.querySelectorAll(".js-confirmar-cierre").forEach(function (enlace) {
+        enlace.addEventListener("click", function (evento) {
+            evento.preventDefault();
+            destinoCierre = enlace.href;
+            if (typeof dialogo.showModal === "function") {
+                dialogo.showModal();
+                cancelar.focus();
+            } else if (window.confirm("¿Seguro que quieres cerrar sesión?")) {
+                window.location.assign(destinoCierre);
+            }
+        });
+    });
+
+    cancelar.addEventListener("click", function () { dialogo.close(); });
+    aceptar.addEventListener("click", function () {
+        dialogo.close();
+        if (destinoCierre) window.location.assign(destinoCierre);
+    });
+});
