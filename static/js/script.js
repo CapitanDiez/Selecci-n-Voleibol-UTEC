@@ -284,3 +284,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+
+
+// Vista previa de foto de perfil, visible únicamente en el perfil.
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("foto_perfil");
+    const imagen = document.getElementById("perfil-foto-preview");
+    const iniciales = document.getElementById("perfil-avatar-iniciales");
+    if (!input || !imagen) return;
+    input.addEventListener("change", function () {
+        const archivo = input.files && input.files[0];
+        if (!archivo) return;
+        const url = URL.createObjectURL(archivo);
+        imagen.src = url;
+        imagen.hidden = false;
+        if (iniciales) iniciales.hidden = true;
+    });
+});

@@ -15,7 +15,21 @@ $def with (usuario, mensaje, error)
         <article class="tarjeta perfil-tarjeta">
             <h4 class="titulo-azul">DATOS DE LA CUENTA</h4>
             <div class="perfil-datos">
-                <div class="perfil-avatar">$usuario['nombre'][:2].upper()</div>
+                <div class="perfil-foto-marco">
+                    $if usuario['foto_url']:
+                        <img class="perfil-foto" id="perfil-foto-preview" src="$usuario['foto_url']" alt="Foto de perfil de $usuario['nombre']" onerror="this.hidden=true; document.getElementById('perfil-avatar-iniciales').hidden=false;">
+                        <div class="perfil-avatar-iniciales" id="perfil-avatar-iniciales" hidden>$usuario['nombre'][:2].upper()</div>
+                    $else:
+                        <img class="perfil-foto" id="perfil-foto-preview" src="" alt="Vista previa de foto de perfil" hidden>
+                        <div class="perfil-avatar-iniciales" id="perfil-avatar-iniciales">$usuario['nombre'][:2].upper()</div>
+                </div>
+                <form class="perfil-foto-form" method="POST" action="$ruta('perfil')" enctype="multipart/form-data">
+                    <input type="hidden" name="accion" value="actualizar_foto">
+                    <label for="foto_perfil">Foto de perfil</label>
+                    <input type="file" id="foto_perfil" name="foto" accept=".jpg,.jpeg,.png,.webp" required>
+                    <small class="nota">JPG, PNG o WEBP; máximo 2 MB.</small>
+                    <button type="submit" class="boton boton-verde ancho">Guardar foto</button>
+                </form>
                 <form class="perfil-editar-formulario" method="POST" action="$ruta('perfil')">
                     <input type="hidden" name="accion" value="actualizar_datos">
                     <label for="perfil_nombre">Nombre</label>

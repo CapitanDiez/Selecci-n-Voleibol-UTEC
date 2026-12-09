@@ -6,3 +6,5 @@ temporal/
 sesiones/
 .code-crawler/
 aplicacion.local.log
+static/fotos/perfiles/*
+!static/fotos/perfiles/.gitkeep

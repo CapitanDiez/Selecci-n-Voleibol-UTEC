@@ -402,3 +402,14 @@ form.filtros .boton { margin-left: auto; }
 .perfil-editar-formulario .ancho { margin-top: 10px; }
 .perfil-cerrar-sesion { display: block; width: 100%; margin-top: 18px; text-align: center; }
 @media (max-width: 700px) { .perfil-editar-formulario { padding-bottom: 14px; } }
+
+
+/* Foto de perfil: solo se muestra en la página del perfil */
+.perfil-foto-marco { width: 128px; height: 128px; margin: 0 auto 18px; }
+.perfil-foto, .perfil-avatar-iniciales { width: 100%; height: 100%; border-radius: 50%; }
+.perfil-foto { display: block; object-fit: cover; border: 3px solid var(--verde); background: #e9ecf7; }
+.perfil-foto[hidden], .perfil-avatar-iniciales[hidden] { display: none; }
+.perfil-avatar-iniciales { display: flex; align-items: center; justify-content: center; background: var(--verde); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--verde); color: #fff; font-size: 30px; font-weight: 700; }
+.perfil-foto-form { padding: 0 0 18px; border-bottom: 1px solid #edf0f6; margin-bottom: 18px; }
+.perfil-foto-form label { display: block; margin-bottom: 6px; font-size: 14px; }
+.perfil-foto-form input[type="file"] { display: block; width: 100%; max-width: 100%; padding: 9px; border: 1px solid var(--borde); border-radius: 4px; background: #fff; font: inherit; }

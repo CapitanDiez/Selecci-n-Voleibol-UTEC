@@ -3,6 +3,7 @@ import logging
 import web
 
 from mvc.models.auth_users import AuthUsers
+from mvc.models.model_fotos import ModelFotos
 
 logger = logging.getLogger(__name__)
 render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
@@ -22,11 +23,14 @@ class Perfil:
         if not auth.sesionValida() or not auth.tieneRol(ROLES_PERMITIDOS):
             return None
         sesion = web.config.sesion
-        return {
+        usuario = {
             "nombre": sesion.get("nombre", ""),
             "email": sesion.get("email", ""),
             "rol": NOMBRES_ROL.get(sesion.get("rol", ""), ""),
         }
+        foto = ModelFotos().obtenerFotoPerfil(usuario["email"])
+        usuario["foto_url"] = f"/static/fotos/perfiles/{foto}" if foto else ""
+        return usuario
 
     def GET(self):
         usuario = self._sesion_permitida()
@@ -42,10 +46,25 @@ class Perfil:
         formulario = web.input(
             accion="cambiar_contrasena",
             nombre="",
+            foto={},
             contrasena_actual="",
             contrasena_nueva="",
             confirmar_contrasena="",
         )
+
+        if formulario.accion == "actualizar_foto":
+            archivo = formulario.foto
+            if not hasattr(archivo, "filename") or not archivo.filename:
+                return render.perfil(usuario, "", "Selecciona una foto para subir.")
+            model_fotos = ModelFotos()
+            if not model_fotos.extensionValida(archivo.filename):
+                return render.perfil(usuario, "", "La foto debe ser JPG, PNG o WEBP.")
+            nombre_foto = model_fotos.guardarFotoPerfil(archivo, usuario["email"])
+            if nombre_foto is None:
+                return render.perfil(usuario, "", "La imagen debe ser válida y no superar 2 MB.")
+            usuario["foto_url"] = f"/static/fotos/perfiles/{nombre_foto}"
+            logger.info("Foto de perfil actualizada para la cuenta %s", usuario["email"])
+            return render.perfil(usuario, "Tu foto de perfil se actualizó correctamente.", "")
 
         if formulario.accion == "actualizar_datos":
             nombre = formulario.nombre.strip()
