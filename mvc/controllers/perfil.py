@@ -15,7 +15,7 @@ NOMBRES_ROL = {
 
 
 class Perfil:
-    """Muestra los datos de la cuenta activa y permite cambiar su contraseña."""
+    """Muestra y permite actualizar los datos editables de la cuenta activa."""
 
     def _sesion_permitida(self):
         auth = AuthUsers()
@@ -39,7 +39,30 @@ class Perfil:
         if usuario is None:
             return render.sin_permiso()
 
-        formulario = web.input(contrasena_actual="", contrasena_nueva="", confirmar_contrasena="")
+        formulario = web.input(
+            accion="cambiar_contrasena",
+            nombre="",
+            contrasena_actual="",
+            contrasena_nueva="",
+            confirmar_contrasena="",
+        )
+
+        if formulario.accion == "actualizar_datos":
+            nombre = formulario.nombre.strip()
+            if not nombre:
+                return render.perfil(usuario, "", "El nombre no puede quedar vacío.")
+            if len(nombre) > 100:
+                return render.perfil(usuario, "", "El nombre no puede superar 100 caracteres.")
+            if nombre == usuario["nombre"]:
+                return render.perfil(usuario, "", "No hiciste cambios en el nombre.")
+            if not AuthUsers().actualizarNombre(usuario["email"], nombre):
+                return render.perfil(usuario, "", "No se pudo actualizar el nombre. Inténtalo de nuevo.")
+
+            web.config.sesion.nombre = nombre
+            usuario["nombre"] = nombre
+            logger.info("Nombre actualizado para la cuenta %s", usuario["email"])
+            return render.perfil(usuario, "Tus datos se actualizaron correctamente.", "")
+
         actual = formulario.contrasena_actual
         nueva = formulario.contrasena_nueva
         confirmar = formulario.confirmar_contrasena

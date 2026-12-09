@@ -16,9 +16,15 @@ $def with (usuario, mensaje, error)
             <h4 class="titulo-azul">DATOS DE LA CUENTA</h4>
             <div class="perfil-datos">
                 <div class="perfil-avatar">$usuario['nombre'][:2].upper()</div>
-                <div class="perfil-campo"><span>Nombre</span><b>$usuario['nombre']</b></div>
-                <div class="perfil-campo"><span>Correo</span><b>$usuario['email']</b></div>
+                <form class="perfil-editar-formulario" method="POST" action="$ruta('perfil')">
+                    <input type="hidden" name="accion" value="actualizar_datos">
+                    <label for="perfil_nombre">Nombre</label>
+                    <input type="text" id="perfil_nombre" name="nombre" value="$usuario['nombre']" maxlength="100" autocomplete="name" required>
+                    <button type="submit" class="boton boton-verde ancho">Guardar información</button>
+                </form>
+                <div class="perfil-campo"><span>Correo</span><b>$usuario['email']</b><small class="nota">El correo no se puede editar.</small></div>
                 <div class="perfil-campo"><span>Rol</span><b>$usuario['rol']</b></div>
+                <a class="boton boton-rojo perfil-cerrar-sesion" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
             </div>
         </article>
 

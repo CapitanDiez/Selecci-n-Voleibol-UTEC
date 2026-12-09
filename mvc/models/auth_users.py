@@ -52,6 +52,15 @@ class AuthUsers:
             logger.warning("No se pudo cambiar la contraseña de la cuenta %s", email)
             return False
 
+    def actualizarNombre(self, email: str, nombre: str) -> bool:
+        """Actualiza el nombre visible del usuario sin modificar correo ni rol."""
+        try:
+            response = self.supabase.table("usuarios").update({"nombre": nombre}).eq("email", email).select("email").execute()
+            return bool(response.data)
+        except Exception:
+            logger.warning("No se pudo actualizar el nombre de la cuenta %s", email)
+            return False
+
     def registrarUsuario(self, email: str, password: str) -> str | None:
         """Registra un usuario nuevo en Supabase Authentication (igual que el del profesor)."""
         try:
