@@ -9,12 +9,12 @@ $def with (vista)
     $if vista['competencia'] is None:
         <article class="tarjeta mensaje">
             <h2>Competencia no encontrada</h2>
-            <a class="boton boton-blanco" href="/partidos">Regresar</a>
+            <a class="boton boton-blanco" href="$ruta('partidos')">Regresar</a>
         </article>
     $else:
         <article class="tarjeta datos angosta">
             <h4>$vista['competencia']['nombre'].upper()</h4>
-            <form class="formulario" method="POST" action="/editar_competencia/$vista['id_hash']">
+            <form class="formulario" method="POST" action="$ruta('editar_competencia', vista['id_hash'])">
                 $if vista['mensaje'] != "":
                     <div class="aviso">$vista['mensaje']</div>
                 $for error in vista['errores']:
@@ -37,7 +37,7 @@ $def with (vista)
 
                 <div class="acciones">
                     <small>Si ya empezó, puedes dejar su fecha de inicio. No se aceptan otras fechas pasadas.</small>
-                    <a class="boton boton-blanco" href="/partidos">Regresar</a>
+                    <a class="boton boton-blanco" href="$ruta('partidos')">Regresar</a>
                     <button type="submit" class="boton boton-verde">Guardar fechas</button>
                 </div>
             </form>

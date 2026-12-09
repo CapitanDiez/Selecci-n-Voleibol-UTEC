@@ -8,7 +8,7 @@ from mvc.models.model_base import aFecha, hoy, fechaCorta
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy, "ruta": web.config.ruta})
 
 # Solo el entrenador cambia las fechas de ligas y torneos
 ROLES = ["entrenador"]
@@ -89,3 +89,4 @@ class EditarCompetencia:
             logger.error("ERROR 572: %s", error)
             print(f"ERROR 572: {str(error)}")
             return mostrarCompetencia(id_hash, "", ["Ocurrió un error, intente de nuevo."], fechas)
+        

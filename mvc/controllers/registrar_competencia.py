@@ -7,7 +7,7 @@ from mvc.models.model_base import aFecha, hoy
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy, "ruta": web.config.ruta})
 
 ROLES = ["entrenador"]
 
@@ -63,3 +63,4 @@ class RegistrarCompetencia:
             logger.error("ERROR 542: %s", error)
             print(f"ERROR 542: {str(error)}")
             return render.registrar_competencia(datos, ["Ocurrió un error, intente de nuevo."], "")  # type: ignore
+        

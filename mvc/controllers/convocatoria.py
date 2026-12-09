@@ -9,7 +9,7 @@ from mvc.models.model_base import fechaCorta, aFecha, hoy
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy, "ruta": web.config.ruta})
 
 ROLES = ["entrenador"]
 
@@ -142,3 +142,4 @@ class Convocatoria:
             logger.error("ERROR 562: %s", error)
             print(f"ERROR 562: {str(error)}")
             return mostrarConvocatoria(id_hash, rama, "", ["Ocurrió un error, intente de nuevo."], seleccion)
+        

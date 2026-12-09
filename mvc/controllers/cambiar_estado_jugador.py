@@ -6,9 +6,9 @@ from mvc.models.model_jugadores import ModelJugadores
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
-# RF-12 y RF-20: solo el entrenador da de baja o reactiva
+# RF-12 y RF-20: solo el entrenador da de baja o s
 ROLES = ["entrenador"]
 
 

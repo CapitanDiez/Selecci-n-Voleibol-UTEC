@@ -24,7 +24,7 @@ $def with (usuario, mensaje, error)
 
         <article class="tarjeta perfil-tarjeta">
             <h4 class="titulo-verde">CAMBIAR CONTRASEÑA</h4>
-            <form class="formulario perfil-formulario" method="POST" action="/perfil">
+            <form class="formulario perfil-formulario" method="POST" action="$ruta('perfil')">
                 <label for="contrasena_actual">Contraseña actual *</label>
                 <div class="password-wrap">
                     <input type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required>

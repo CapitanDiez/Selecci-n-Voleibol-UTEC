@@ -5,7 +5,7 @@ import web
 from mvc.models.auth_users import AuthUsers
 
 logger = logging.getLogger(__name__)
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 ROLES_PERMITIDOS = ["entrenador", "capitan", "coordinacion"]
 NOMBRES_ROL = {
     "entrenador": "Entrenador",

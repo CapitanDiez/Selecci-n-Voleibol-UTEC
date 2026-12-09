@@ -11,7 +11,7 @@ from mvc.models.model_base import hoy, lunesDeSemana, aFecha, fechaLarga, fechaC
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
 # RF-20: el entrenador y el capitán pasan lista
 ROLES = ["entrenador", "capitan"]

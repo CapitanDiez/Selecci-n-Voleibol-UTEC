@@ -12,7 +12,7 @@ from mvc.controllers.historial_asistencias import historialPorJugador, inicioCua
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
 # RF-20: la coordinación solo consulta su reporte
 ROLES = ["entrenador", "coordinacion"]

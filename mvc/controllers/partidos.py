@@ -9,7 +9,7 @@ from mvc.models.model_base import hoy, aFecha, fechaCorta
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
 # El capitán solo ve resultados y registra la disponibilidad (RF-20)
 ROLES = ["entrenador", "capitan"]

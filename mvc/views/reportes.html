@@ -12,9 +12,9 @@ $ rol = web.config.sesion.get('rol', '')
         $for valor, titulo, texto in [('general', 'REPORTE GENERAL', 'Asistencias y resultados por rango de fechas'), ('individual', 'REPORTE INDIVIDUAL', 'Entrenamientos, faltas y partidos de un jugador'), ('coordinacion', 'REPORTE PARA COORDINACIÓN', 'Plantilla activa y resultados de liga y torneos')]:
             $if rol == 'entrenador' or valor == 'coordinacion':
                 $if filtros.tipo == valor:
-                    <a class="tarjeta tipo sel" href="/reportes?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
+                    <a class="tarjeta tipo sel" href="$ruta('reportes')?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
                 $else:
-                    <a class="tarjeta tipo" href="/reportes?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
+                    <a class="tarjeta tipo" href="$ruta('reportes')?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
     </div>
 
     <article class="tarjeta">
@@ -25,7 +25,7 @@ $ rol = web.config.sesion.get('rol', '')
         $else:
             <h4 class="titulo-azul">REPORTE PARA LA COORDINACIÓN DEPORTIVA</h4>
 
-        <form class="filtros-reporte no-imprimir" method="GET" action="/reportes">
+        <form class="filtros-reporte no-imprimir" method="GET" action="$ruta('reportes')">
             <input type="hidden" name="tipo" value="$filtros.tipo">
             <input type="hidden" name="ver" value="1">
             $if filtros.tipo == 'individual':

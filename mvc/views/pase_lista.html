@@ -20,9 +20,9 @@ $def with (vista)
         <div class="grupo">
             $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
                 $if vista['rama'] == valor:
-                    <a class="sel" href="/pase_lista?rama=$valor">$texto</a>
+                    <a class="sel" href="$ruta('pase_lista')?rama=$valor">$texto</a>
                 $else:
-                    <a href="/pase_lista?rama=$valor">$texto</a>
+                    <a href="$ruta('pase_lista')?rama=$valor">$texto</a>
         </div>
         <div class="contadores">
             <div><b class="verde" id="c-presente">$vista['conteo']['presente']</b><small>Presentes</small></div>
@@ -33,7 +33,7 @@ $def with (vista)
     </article>
 
     $if vista['opciones'] != []:
-        <form class="selector-entrenamiento" method="GET" action="/pase_lista">
+        <form class="selector-entrenamiento" method="GET" action="$ruta('pase_lista')">
             <input type="hidden" name="rama" value="$vista['rama']">
             <label for="entrenamiento">Entrenamiento:</label>
             <select name="entrenamiento" id="entrenamiento" onchange="this.form.submit()">
@@ -57,7 +57,7 @@ $def with (vista)
             <div class="info">Solo aparecen los <b>jugadores activos</b> de la rama. Cada jugador se registra una sola vez por entrenamiento.</div>
 
         <article class="tarjeta">
-            <form id="form-asistencia" method="POST" action="/pase_lista">
+            <form id="form-asistencia" method="POST" action="$ruta('pase_lista')">
                 <input type="hidden" name="rama" value="$vista['rama']">
                 <input type="hidden" name="entrenamiento" value="$vista['entrenamiento']['hash']">
                 <table class="tabla">
@@ -99,18 +99,18 @@ $def with (vista)
                     <p class="vacio">No hay jugadores activos en esta rama.</p>
                     <div class="pie-tabla">
                         <small></small>
-                        <a class="boton boton-blanco" href="/entrenamientos">Regresar a entrenamientos</a>
+                        <a class="boton boton-blanco" href="$ruta('entrenamientos')">Regresar a entrenamientos</a>
                     </div>
                 $elif not vista['registrado']:
                     <div class="pie-tabla">
                         <small id="marcados-texto">Marca a cada jugador antes de guardar.</small>
-                        <a class="boton boton-blanco" href="/entrenamientos">Cancelar</a>
+                        <a class="boton boton-blanco" href="$ruta('entrenamientos')">Cancelar</a>
                         <button type="submit" class="boton boton-verde">Guardar asistencia</button>
                     </div>
                 $else:
                     <div class="pie-tabla">
                         <small>Asistencia registrada.</small>
-                        <a class="boton boton-verde" href="/entrenamientos">Regresar a entrenamientos</a>
+                        <a class="boton boton-verde" href="$ruta('entrenamientos')">Regresar a entrenamientos</a>
                     </div>
             </form>
         </article>

@@ -6,7 +6,7 @@ $def with (datos, filtros, errores)
 </section>
 
 <section class="contenido sin-banner">
-    <form class="tarjeta filtros" method="GET" action="/historial_asistencias">
+    <form class="tarjeta filtros" method="GET" action="$ruta('historial_asistencias')">
         <span>Rama</span>
         <div class="opciones">
             $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:

@@ -29,7 +29,7 @@ $def with (horario, titulo_sabado, extras_sabado, filas, titulo_semana, rama, me
 
         <article class="tarjeta">
             <h4 class="titulo-verde">ENTRENAMIENTO EXTRA</h4>
-            <form class="formulario" method="POST" action="/entrenamientos">
+            <form class="formulario" method="POST" action="$ruta('entrenamientos')">
                 <label for="fecha">Fecha (solo sábado) *</label>
                 <input type="date" name="fecha" id="fecha" value="$datos.get('fecha', '')" required>
                 <small class="nota">Horario fijo: sábado, 13:00–16:00. No se puede modificar.</small>
@@ -77,9 +77,9 @@ $def with (horario, titulo_sabado, extras_sabado, filas, titulo_semana, rama, me
             <div class="grupo">
                 $for valor, texto in [('todas', 'Todas'), ('femenil', 'Femenil'), ('varonil', 'Varonil')]:
                     $if rama == valor:
-                        <a class="sel" href="/entrenamientos?rama=$valor">$texto</a>
+                        <a class="sel" href="$ruta('entrenamientos')?rama=$valor">$texto</a>
                     $else:
-                        <a href="/entrenamientos?rama=$valor">$texto</a>
+                        <a href="$ruta('entrenamientos')?rama=$valor">$texto</a>
             </div>
         </div>
         <table class="tabla">
@@ -110,9 +110,9 @@ $def with (horario, titulo_sabado, extras_sabado, filas, titulo_semana, rama, me
                         </td>
                         <td class="derecha">
                             $if fila['estado'] == 'Hoy' or fila['estado'] == 'Sin pase de lista':
-                                <a class="boton boton-verde chico" href="/pase_lista?rama=$fila['rama_valor']&entrenamiento=$fila['id_hash']">Pasar lista</a>
+                                <a class="boton boton-verde chico" href="$ruta('pase_lista')?rama=$fila['rama_valor']&entrenamiento=$fila['id_hash']">Pasar lista</a>
                             $if fila['se_puede_cancelar']:
-                                <form method="POST" action="/cancelar_entrenamiento/$fila['id_hash']" class="en-linea">
+                                <form method="POST" action="$ruta('cancelar_entrenamiento', fila['id_hash'])" class="en-linea">
                                     <button type="submit" class="enlace texto-rojo">Cancelar</button>
                                 </form>
                         </td>

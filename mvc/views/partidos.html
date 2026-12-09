@@ -12,13 +12,13 @@ $ rol = web.config.sesion.get('rol', '')
         <div class="grupo">
             $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
                 $if rama == valor:
-                    <a class="sel" href="/partidos?rama=$valor">$texto</a>
+                    <a class="sel" href="$ruta('partidos')?rama=$valor">$texto</a>
                 $else:
-                    <a href="/partidos?rama=$valor">$texto</a>
+                    <a href="$ruta('partidos')?rama=$valor">$texto</a>
         </div>
         $if rol == 'entrenador':
-            <a class="boton boton-blanco derecha-auto" href="/registrar_competencia">Registrar competencia</a>
-            <a class="boton boton-verde" href="/registrar_partido">+ Registrar partido</a>
+            <a class="boton boton-blanco derecha-auto" href="$ruta('registrar_competencia')">Registrar competencia</a>
+            <a class="boton boton-verde" href="$ruta('registrar_partido')">+ Registrar partido</a>
     </div>
 
     <div class="competencias">
@@ -34,7 +34,7 @@ $ rol = web.config.sesion.get('rol', '')
                             $if c['proximo'] != '':
                                 <p class="azul"><b>$c['proximo']</b></p>
                             $if rol == 'entrenador':
-                                <p><a class="boton boton-blanco chico" href="/editar_competencia/$c['id_hash']">Editar fechas</a></p>
+                                <p><a class="boton boton-blanco chico" href="$ruta('editar_competencia', c['id_hash'])">Editar fechas</a></p>
                         </div>
                         <div class="marcador"><b class="verde">$c['ganados']</b><small>GANADOS</small></div>
                         <div class="marcador"><b class="texto-rojo">$c['perdidos']</b><small>PERDIDOS</small></div>
@@ -52,8 +52,8 @@ $ rol = web.config.sesion.get('rol', '')
                         <div class="fila-texto">
                             <small class="gris">Máximo 12 jugadores activos de la misma rama · $c['ganados'] ganados, $c['perdidos'] perdidos</small>
                             $if rol == 'entrenador':
-                                <a class="boton boton-blanco chico" href="/editar_competencia/$c['id_hash']">Editar fechas</a>
-                                <a class="boton boton-blanco chico" href="/convocatoria/$c['id_hash']?rama=$rama">Editar convocatoria</a>
+                                <a class="boton boton-blanco chico" href="$ruta('editar_competencia', c['id_hash'])">Editar fechas</a>
+                                <a class="boton boton-blanco chico" href="$ruta('convocatoria', c['id_hash'])?rama=$rama">Editar convocatoria</a>
                         </div>
                     </div>
             </article>
@@ -110,7 +110,7 @@ $ rol = web.config.sesion.get('rol', '')
                         </div>
                     <small class="gris">Cambios permitidos hasta el sábado $d['limite'].</small>
                     $if d['abierta']:
-                        <a class="boton boton-verde ancho" href="/disponibilidad/$d['id_hash']">Registrar disponibilidad</a>
+                        <a class="boton boton-verde ancho" href="$ruta('disponibilidad', d['id_hash'])">Registrar disponibilidad</a>
                 </div>
             $else:
                 <h4 class="titulo-azul">DISPONIBILIDAD</h4>

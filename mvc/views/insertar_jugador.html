@@ -28,51 +28,50 @@ $def with (datos, errores, carreras, posiciones)
                     <li>La matrícula no puede estar registrada.</li>
                     <li>El número de playera no se repite en la misma rama.</li>
                     <li>El jugador se guarda con estado activo.</li>
-                    <li>Foto opcional: .jpg, .jpeg, .png o .webp.</li>
                 </ul>
             </article>
         </aside>
 
         <article class="tarjeta datos">
             <h4>DATOS DEL JUGADOR</h4>
-            <form id="form-jugador" class="formulario" name="jugador" method="POST" action="/insertar_jugador" enctype="multipart/form-data">
+            <form id="form-jugador" class="formulario" name="jugador" method="POST" action="$ruta('insertar_jugador')">
                 $for error in errores:
                     <div class="error">$error</div>
 
                 <div class="fila tres">
                     <div>
                         <label for="nombre">Nombre(s) *</label>
-                        <input type="text" name="nombre" id="nombre"  value="$datos.get('nombre', '')" required>
+                        <input type="text" name="nombre" id="nombre" value="$datos.get('nombre', '')" required>
                     </div>
                     <div>
                         <label for="primer_apellido">Primer apellido *</label>
-                        <input type="text" name="primer_apellido" id="primer_apellido"  value="$datos.get('primer_apellido', '')" required>
+                        <input type="text" name="primer_apellido" id="primer_apellido" value="$datos.get('primer_apellido', '')" required>
                     </div>
                     <div>
                         <label for="segundo_apellido">Segundo apellido</label>
-                        <input type="text" name="segundo_apellido" id="segundo_apellido"  value="$datos.get('segundo_apellido', '')">
+                        <input type="text" name="segundo_apellido" id="segundo_apellido" value="$datos.get('segundo_apellido', '')">
                     </div>
                 </div>
 
                 <div class="fila tres">
                     <div>
                         <label for="matricula">Matrícula *</label>
-                        <input type="text" name="matricula" id="matricula"  maxlength="10" pattern="[0-9]{10}" value="$datos.get('matricula', '')" required>
+                        <input type="text" name="matricula" id="matricula" maxlength="10" pattern="[0-9]{10}" value="$datos.get('matricula', '')" required>
                     </div>
                     <div>
                         <label for="correo">Correo institucional *</label>
-                        <input type="email" name="correo" id="correo"  value="$datos.get('correo', '')" required>
+                        <input type="email" name="correo" id="correo" value="$datos.get('correo', '')" required>
                     </div>
                     <div>
                         <label for="telefono">Teléfono</label>
-                        <input type="tel" name="telefono" id="telefono"  maxlength="10" pattern="[0-9]{10}" value="$(datos.get('telefono') or '')">
+                        <input type="tel" name="telefono" id="telefono" maxlength="10" pattern="[0-9]{10}" value="$(datos.get('telefono') or '')">
                     </div>
                 </div>
 
                 <div class="fila tres">
                     <div>
                         <label for="edad">Edad *</label>
-                        <input type="number" name="edad" id="edad"  min="15" max="60" value="$datos.get('edad', '')" required>
+                        <input type="number" name="edad" id="edad" min="15" max="60" value="$datos.get('edad', '')" required>
                     </div>
                     <div>
                         <label for="cuatrimestre">Cuatrimestre *</label>
@@ -123,20 +122,13 @@ $def with (datos, errores, carreras, posiciones)
                     </div>
                     <div>
                         <label for="numero_playera">Número de playera *</label>
-                        <input type="number" name="numero_playera" id="numero_playera"  min="0" max="99" value="$datos.get('numero_playera', '')" required>
-                    </div>
-                </div>
-
-                <div class="fila">
-                    <div>
-                        <label for="foto">Foto</label>
-                        <input type="file" name="foto" id="foto" accept=".jpg,.jpeg,.png,.webp">
+                        <input type="number" name="numero_playera" id="numero_playera" min="0" max="99" value="$datos.get('numero_playera', '')" required>
                     </div>
                 </div>
 
                 <div class="acciones">
                     <small>* Campos obligatorios</small>
-                    <a class="boton boton-blanco" href="/lista_jugadores">Cancelar</a>
+                    <a class="boton boton-blanco" href="$ruta('lista_jugadores')">Cancelar</a>
                     <button type="submit" class="boton boton-verde">Guardar jugador</button>
                 </div>
             </form>

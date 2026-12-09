@@ -9,7 +9,7 @@ from mvc.controllers.insertar_jugador import CARRERAS, POSICIONES, validarJugado
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
-render = web.template.render("mvc/views", base="template", globals={"web": web})
+render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
 # En la tabla el nombre y los apellidos se guardan juntos, por eso aquí es un solo campo
 OBLIGATORIOS: list[str] = ["nombre", "matricula", "correo", "edad", "cuatrimestre", "carrera", "rama", "posicion", "numero_playera"]

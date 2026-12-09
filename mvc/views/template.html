@@ -18,19 +18,19 @@ $ nombre = sesion.get('nombre', '')
             </div>
             <div class="menu-titulo">MENU</div>
             <nav>
-                $ ruta = web.ctx.path
-                $for enlace, texto, roles in [('/lista_jugadores', 'Jugadores', ['entrenador', 'capitan', 'coordinacion']), ('/entrenamientos', 'Entrenamientos', ['entrenador']), ('/pase_lista', 'Pase de lista', ['entrenador', 'capitan']), ('/historial_asistencias', 'Historial de asistencias', ['entrenador']), ('/partidos', 'Partidos y torneos', ['entrenador', 'capitan']), ('/reportes', 'Reportes', ['entrenador', 'coordinacion'])]:
+                $ ruta_actual = web.ctx.path
+                $for enlace, texto, roles in [(ruta('lista_jugadores'), 'Jugadores', ['entrenador', 'capitan', 'coordinacion']), (ruta('entrenamientos'), 'Entrenamientos', ['entrenador']), (ruta('pase_lista'), 'Pase de lista', ['entrenador', 'capitan']), (ruta('historial_asistencias'), 'Historial de asistencias', ['entrenador']), (ruta('partidos'), 'Partidos y torneos', ['entrenador', 'capitan']), (ruta('reportes'), 'Reportes', ['entrenador', 'coordinacion'])]:
                     $if rol in roles:
-                        $if ruta.startswith(enlace) or (enlace == '/lista_jugadores' and (ruta.startswith('/insertar_jugador') or ruta.startswith('/editar_jugador') or ruta.startswith('/cambiar_estado'))) or (enlace == '/partidos' and (ruta.startswith('/registrar_') or ruta.startswith('/disponibilidad') or ruta.startswith('/convocatoria') or ruta.startswith('/editar_competencia'))) or (enlace == '/entrenamientos' and ruta.startswith('/cancelar_entrenamiento')):
+                        $if ruta_actual.startswith(enlace) or (enlace == ruta('lista_jugadores') and (ruta_actual.startswith(ruta('insertar_jugador')) or ruta_actual.startswith(ruta('editar_jugador')) or ruta_actual.startswith(ruta('cambiar_estado_jugador')))) or (enlace == ruta('partidos') and (ruta_actual.startswith(ruta('registrar_competencia')) or ruta_actual.startswith(ruta('registrar_partido')) or ruta_actual.startswith(ruta('disponibilidad')) or ruta_actual.startswith(ruta('convocatoria')) or ruta_actual.startswith(ruta('editar_competencia')))) or (enlace == ruta('entrenamientos') and ruta_actual.startswith(ruta('cancelar_entrenamiento'))):
                             <a class="activo" href="$enlace">$texto</a>
                         $else:
                             <a href="$enlace">$texto</a>
             </nav>
-            <a class="salir" href="/cerrar_sesion">Cerrar sesión</a>
+            <a class="salir" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
         </aside>
 
         <header class="barra">
-            <a class="usuario" href="/perfil" title="Ver perfil y cambiar contraseña" aria-label="Ver perfil de $nombre">
+            <a class="usuario" href="$ruta('perfil')" title="Ver perfil y cambiar contraseña" aria-label="Ver perfil de $nombre">
                 <div class="avatar">$nombre[:2].upper()</div>
                 <div><b>$nombre.upper()</b><small>$rol</small></div>
             </a>

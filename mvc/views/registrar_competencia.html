@@ -8,7 +8,7 @@ $def with (datos, errores, mensaje)
 <section class="contenido sin-banner">
     <article class="tarjeta datos angosta">
         <h4>DATOS DE LA COMPETENCIA</h4>
-        <form class="formulario" method="POST" action="/registrar_competencia">
+        <form class="formulario" method="POST" action="$ruta('registrar_competencia')">
             $if mensaje != "":
                 <div class="aviso">$mensaje</div>
             $for error in errores:
@@ -39,7 +39,7 @@ $def with (datos, errores, mensaje)
 
             <div class="acciones">
                 <small>* Campos obligatorios</small>
-                <a class="boton boton-blanco" href="/partidos">Regresar</a>
+                <a class="boton boton-blanco" href="$ruta('partidos')">Regresar</a>
                 <button type="submit" class="boton boton-verde">Guardar</button>
             </div>
         </form>

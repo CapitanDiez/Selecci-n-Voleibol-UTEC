@@ -28,7 +28,7 @@ $ rol = web.config.sesion.get('rol', '')
     </div>
 
     <article class="tarjeta">
-        <form class="filtros" method="GET" action="/lista_jugadores">
+        <form class="filtros" method="GET" action="$ruta('lista_jugadores')">
             <input type="hidden" name="rama" value="$filtros.rama">
             <input type="hidden" name="estado" value="$filtros.estado">
             <input type="search" name="buscar" value="$filtros.buscar" placeholder="Buscar por nombre o matrícula">
@@ -36,21 +36,21 @@ $ rol = web.config.sesion.get('rol', '')
             <div class="grupo">
                 $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
                     $if filtros.rama == valor:
-                        <a class="sel" href="/lista_jugadores?rama=$valor&estado=$filtros.estado">$texto</a>
+                        <a class="sel" href="$ruta('lista_jugadores')?rama=$valor&estado=$filtros.estado">$texto</a>
                     $else:
-                        <a href="/lista_jugadores?rama=$valor&estado=$filtros.estado">$texto</a>
+                        <a href="$ruta('lista_jugadores')?rama=$valor&estado=$filtros.estado">$texto</a>
             </div>
 
             <div class="grupo">
                 $for valor, texto in [('todos', 'Todos'), ('activos', 'Activos'), ('posible_baja', 'Posible baja'), ('baja', 'Baja')]:
                     $if filtros.estado == valor:
-                        <a class="sel" href="/lista_jugadores?rama=$filtros.rama&estado=$valor">$texto</a>
+                        <a class="sel" href="$ruta('lista_jugadores')?rama=$filtros.rama&estado=$valor">$texto</a>
                     $else:
-                        <a href="/lista_jugadores?rama=$filtros.rama&estado=$valor">$texto</a>
+                        <a href="$ruta('lista_jugadores')?rama=$filtros.rama&estado=$valor">$texto</a>
             </div>
 
             $if rol in ['entrenador', 'capitan']:
-                <a class="boton boton-verde" href="/insertar_jugador">+ Agregar jugador</a>
+                <a class="boton boton-verde" href="$ruta('insertar_jugador')">+ Agregar jugador</a>
         </form>
 
         <table class="tabla">
@@ -97,11 +97,11 @@ $ rol = web.config.sesion.get('rol', '')
                         </td>
                         $if rol == 'entrenador':
                             <td class="acciones-fila">
-                                <a class="accion" href="/editar_jugador/$jugador['id_hash']">Editar</a>
+                                <a class="accion" href="$ruta('editar_jugador', jugador['id_hash'])">Editar</a>
                                 $if jugador['estado'] == 'activo':
-                                    <a class="accion texto-rojo" href="/cambiar_estado_jugador/$jugador['id_hash']">Dar de baja</a>
+                                    <a class="accion texto-rojo" href="$ruta('cambiar_estado_jugador', jugador['id_hash'])">Dar de baja</a>
                                 $else:
-                                    <a class="accion texto-verde" href="/cambiar_estado_jugador/$jugador['id_hash']">Reactivar</a>
+                                    <a class="accion texto-verde" href="$ruta('cambiar_estado_jugador', jugador['id_hash'])">Reactivar</a>
                             </td>
                     </tr>
             </tbody>

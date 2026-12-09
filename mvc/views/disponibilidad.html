@@ -14,12 +14,12 @@ $def with (vista)
     $if vista['partido'] is None:
         <article class="tarjeta mensaje">
             <h2>Partido no encontrado</h2>
-            <a class="boton boton-blanco" href="/partidos">Regresar</a>
+            <a class="boton boton-blanco" href="$ruta('partidos')">Regresar</a>
         </article>
     $else:
         <article class="tarjeta datos angosta">
             <h4>$vista['partido']['titulo'].upper()</h4>
-            <form class="formulario" method="POST" action="/disponibilidad/$vista['id_hash']">
+            <form class="formulario" method="POST" action="$ruta('disponibilidad', vista['id_hash'])">
                 <p><b>$vista['partido']['fecha']</b> · Rama $vista['partido']['rama']</p>
                 <p class="gris">Cambios permitidos hasta el $vista['partido']['limite'].</p>
                 <table class="tabla">
@@ -43,7 +43,7 @@ $def with (vista)
                 </table>
                 <div class="acciones">
                     <small>Los que no marques quedan "Sin respuesta".</small>
-                    <a class="boton boton-blanco" href="/partidos?rama=$vista['partido']['rama']">Regresar</a>
+                    <a class="boton boton-blanco" href="$ruta('partidos')?rama=$vista['partido']['rama']">Regresar</a>
                     $if vista['partido']['abierta']:
                         <button type="submit" class="boton boton-verde">Guardar disponibilidad</button>
                 </div>
