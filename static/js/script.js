@@ -245,3 +245,42 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("conteo-convocados").textContent = marcados;
     });
 });
+
+
+// Navegación plegable para tablet y móvil.
+document.addEventListener("DOMContentLoaded", function () {
+    const boton = document.getElementById("menu-toggle");
+    const menu = document.getElementById("menu-lateral");
+    const fondo = document.getElementById("menu-overlay");
+    if (!boton || !menu || !fondo) return;
+
+    function cerrarMenu(devolverFoco) {
+        document.body.classList.remove("menu-abierto");
+        fondo.hidden = true;
+        boton.setAttribute("aria-expanded", "false");
+        boton.setAttribute("aria-label", "Abrir menú");
+        if (devolverFoco) boton.focus();
+    }
+
+    boton.addEventListener("click", function () {
+        const abierto = !document.body.classList.contains("menu-abierto");
+        document.body.classList.toggle("menu-abierto", abierto);
+        fondo.hidden = !abierto;
+        boton.setAttribute("aria-expanded", String(abierto));
+        boton.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+        if (abierto) {
+            const primerEnlace = menu.querySelector("nav a");
+            if (primerEnlace) primerEnlace.focus();
+        }
+    });
+
+    fondo.addEventListener("click", function () { cerrarMenu(true); });
+    menu.querySelectorAll("nav a, .salir").forEach(function (enlace) {
+        enlace.addEventListener("click", function () { cerrarMenu(false); });
+    });
+    document.addEventListener("keydown", function (evento) {
+        if (evento.key === "Escape" && document.body.classList.contains("menu-abierto")) {
+            cerrarMenu(true);
+        }
+    });
+});

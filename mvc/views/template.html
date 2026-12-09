@@ -8,10 +8,10 @@ $ nombre = sesion.get('nombre', '')
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Gestor de Voleibol - UTEC</title>
-        <link rel="stylesheet" href="/static/css/style.css?v=20261207-ojito">
+        <link rel="stylesheet" href="/static/css/style.css?v=20261209-responsive">
     </head>
     <body>
-        <aside class="menu">
+        <aside class="menu" id="menu-lateral">
             <div class="logo">
                 <div class="logo-caja"><img src="/static/img/logo-utec.png" alt="Escudo de la Universidad Tecnológica de Tulancingo" width="58" height="58"></div>
                 <div class="logo-texto"><b>UTEC</b><span>Voleibol</span></div>
@@ -28,8 +28,12 @@ $ nombre = sesion.get('nombre', '')
             </nav>
             <a class="salir" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
         </aside>
+        <button class="menu-overlay" id="menu-overlay" type="button" aria-label="Cerrar menú" hidden></button>
 
         <header class="barra">
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
             <a class="usuario" href="$ruta('perfil')" title="Ver perfil y cambiar contraseña" aria-label="Ver perfil de $nombre">
                 <div class="avatar">$nombre[:2].upper()</div>
                 <div><b>$nombre.upper()</b><small>$rol</small></div>
@@ -45,6 +49,6 @@ $ nombre = sesion.get('nombre', '')
             <span>Gestor de Voleibol · <b>UTec Tulancingo</b></span>
         </footer>
 
-        <script src="/static/js/script.js?v=20261207-ojito"></script>
+        <script src="/static/js/script.js?v=20261209-responsive"></script>
     </body>
 </html>

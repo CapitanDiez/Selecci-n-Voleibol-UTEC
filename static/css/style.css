@@ -302,3 +302,94 @@ form.filtros .boton { margin-left: auto; }
 .form-cambio h2 { margin: 0 0 8px; font-size: 19px; }
 .form-cambio p { margin-bottom: 14px; line-height: 1.45; }
 .form-cambio .nota { display: block; margin: 6px 0 12px; }
+
+
+/* Responsive: tablet y móvil */
+.menu-toggle, .menu-overlay { display: none; }
+@media (max-width: 1100px) {
+    .contenido { padding-left: 22px; padding-right: 22px; }
+    .tarjetas, .mini-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .columnas { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 18px; }
+    .columnas-entrenamiento { grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; }
+    .columnas-partidos { grid-template-columns: minmax(0, 1fr) 320px; }
+    .horario { grid-template-columns: repeat(5, minmax(100px, 1fr)); }
+    .tipos-reporte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    .menu { z-index: 6; width: min(290px, 86vw); top: 72px; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 6px 0 24px rgba(15, 20, 55, .2); }
+    body.menu-abierto .menu { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; width: 44px; height: 44px; flex: 0 0 44px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+    .menu-toggle span { display: block; width: 22px; height: 2px; border-radius: 2px; background: #fff; }
+    .menu-toggle:hover, .menu-toggle:focus-visible { background: rgba(255,255,255,.12); }
+    .menu-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .menu-overlay { position: fixed; z-index: 5; inset: 72px 0 0; display: block; width: 100%; border: 0; background: rgba(15, 20, 55, .42); }
+    .menu-overlay[hidden] { display: none; }
+    .barra { left: 0; justify-content: space-between; padding: 0 10px; }
+    .principal, .pie { margin-left: 0; }
+    .principal { padding-top: 72px; }
+    .pie { padding-left: 22px; padding-right: 22px; }
+    .contenido { padding-left: 20px; padding-right: 20px; }
+    .usuario { padding: 0 16px; }
+    .usuario b { display: block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 700px) {
+    body { overflow-x: hidden; }
+    .encabezado { padding: 16px 16px; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+    .encabezado h1 { font-size: 16px; }
+    .migas { width: 100%; font-size: 12px; }
+    .banner { height: 105px; }
+    .contenido { margin-top: -44px; padding: 0 12px 28px; }
+    .contenido.sin-banner { margin-top: 0; padding-top: 14px; }
+    .tarjetas, .columnas, .columnas-entrenamiento, .columnas-partidos, .competencias, .perfil-columnas, .tipos-reporte { grid-template-columns: minmax(0, 1fr); }
+    .tarjetas { gap: 12px; margin-bottom: 14px; }
+    .columnas, .columnas-entrenamiento, .columnas-partidos, .competencias, .perfil-columnas { gap: 14px; }
+    .horario { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+    .bloque { height: 138px; padding: 8px; font-size: 14px; }
+    .extras-sabado { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    .fila.dos, .fila.tres { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .formulario, .perfil-formulario { padding: 18px 16px; }
+    .perfil-datos { padding: 22px 18px; }
+    .mini-datos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mini-datos div { padding: 12px 8px; }
+    .mini-datos b { font-size: 22px; }
+    .filtros, .filtros-reporte, form.filtros { align-items: stretch; flex-direction: column; gap: 10px; padding: 14px; }
+    .filtros input[type=search], form.filtros input[type=date], .filtros-reporte input, .filtros-reporte select { width: 100%; min-width: 0; }
+    form.filtros .opciones { width: 100%; min-width: 0; }
+    .filtros .boton-verde, form.filtros .boton, .barra-acciones .boton { width: 100%; margin-left: 0; }
+    .barra-acciones { align-items: stretch; flex-direction: column; gap: 8px; }
+    .selector-entrenamiento { align-items: stretch; flex-direction: column; }
+    .selector-entrenamiento select { width: 100%; }
+    .cabecera-lista { padding: 14px; gap: 12px; }
+    .contadores { width: 100%; justify-content: space-between; gap: 6px; }
+    .contadores div { flex: 1; min-width: 0; padding: 8px 4px; }
+    .contadores b { font-size: 17px; }
+    .marcas { flex-wrap: wrap; }
+    .pie-tabla { align-items: stretch; flex-wrap: wrap; padding: 12px; }
+    .pie-tabla small { width: 100%; }
+    .tabla { min-width: 680px; }
+    .tarjeta { max-width: 100%; }
+    .mensaje { padding: 22px 18px; }
+    .competencia-cuerpo { align-items: stretch; flex-direction: column; gap: 16px; padding: 16px; }
+    .login { grid-template-columns: minmax(0, 1fr); }
+    .login-panel { min-height: 0; padding: 26px 22px; }
+    .login-panel .titulo { margin-top: 24px; }
+    .login-panel h1 { font-size: 30px; }
+    .login-panel .nota { margin-top: 18px; }
+    .login-area { min-height: 0; padding: 18px 12px 28px; }
+    .login-caja { max-width: 520px; padding: 26px 20px; }
+    .roles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .roles span { margin-left: 0; }
+    .pie { align-items: flex-start; flex-direction: column; gap: 6px; padding: 14px 16px; }
+}
+
+@media (max-width: 380px) {
+    .usuario { gap: 8px; padding: 0 8px; }
+    .usuario b { max-width: 120px; font-size: 13px; }
+    .usuario small { font-size: 11px; }
+    .encabezado { padding-left: 12px; padding-right: 12px; }
+    .contenido { padding-left: 8px; padding-right: 8px; }
+    .contenido.sin-banner { padding-left: 8px; padding-right: 8px; }
+    .mini-datos { grid-template-columns: minmax(0, 1fr); }
+}
