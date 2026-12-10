@@ -13,7 +13,6 @@ logging.basicConfig(
 
 web.config.debug = False
 
-# 1. Primero se definen y registran las rutas cifradas en web.config
 CLAVE_RUTAS = b"utec_voleibol_rutas_seguras_2026"
 
 def cifrar_ruta(nombre):
@@ -30,6 +29,10 @@ RUTAS = {
     "insertar_alumno": cifrar_ruta("insertar_alumno"),
     "editar_alumno": cifrar_ruta("editar_alumno"),
     "cambiar_estado_alumno": cifrar_ruta("cambiar_estado_alumno"),
+    "lista_profesores": cifrar_ruta("lista_profesores"),
+    "insertar_profesor": cifrar_ruta("insertar_profesor"),
+    "editar_profesor": cifrar_ruta("editar_profesor"),
+    "cambiar_estado_profesor": cifrar_ruta("cambiar_estado_profesor"),
     "entrenamientos": cifrar_ruta("entrenamientos"),
     "cancelar_entrenamiento": cifrar_ruta("cancelar_entrenamiento"),
     "pase_lista": cifrar_ruta("pase_lista"),
@@ -51,7 +54,6 @@ def ruta(nombre, param=""):
 web.config.ruta = ruta
 web.template.Template.globals["ruta"] = ruta
 
-# 2. Después se importan los controladores (ya encuentran web.config.ruta)
 from mvc.controllers.login import Login
 from mvc.controllers.cerrar_sesion import CerrarSesion
 from mvc.controllers.index import Index
@@ -59,6 +61,10 @@ from mvc.controllers.lista_alumnos import ListaAlumnos
 from mvc.controllers.insertar_alumno import InsertarAlumno
 from mvc.controllers.editar_alumno import EditarAlumno
 from mvc.controllers.cambiar_estado_alumno import CambiarEstadoAlumno
+from mvc.controllers.lista_profesores import ListaProfesores
+from mvc.controllers.insertar_profesor import InsertarProfesor
+from mvc.controllers.editar_profesor import EditarProfesor
+from mvc.controllers.cambiar_estado_profesor import CambiarEstadoProfesor
 from mvc.controllers.entrenamientos import Entrenamientos
 from mvc.controllers.cancelar_entrenamiento import CancelarEntrenamiento
 from mvc.controllers.pase_lista import PaseLista
@@ -80,6 +86,10 @@ urls = (
     RUTAS["insertar_alumno"], "InsertarAlumno",
     f"{RUTAS['editar_alumno']}/(.*)", "EditarAlumno",
     f"{RUTAS['cambiar_estado_alumno']}/(.*)", "CambiarEstadoAlumno",
+    RUTAS["lista_profesores"], "ListaProfesores",
+    RUTAS["insertar_profesor"], "InsertarProfesor",
+    f"{RUTAS['editar_profesor']}/(.*)", "EditarProfesor",
+    f"{RUTAS['cambiar_estado_profesor']}/(.*)", "CambiarEstadoProfesor",
     RUTAS["entrenamientos"], "Entrenamientos",
     f"{RUTAS['cancelar_entrenamiento']}/(.*)", "CancelarEntrenamiento",
     RUTAS["pase_lista"], "PaseLista",
@@ -105,3 +115,4 @@ web.config.sesion = sesion
 
 if __name__ == "__main__":
     app.run()
+    

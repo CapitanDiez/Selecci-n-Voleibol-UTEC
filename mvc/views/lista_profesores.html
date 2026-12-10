@@ -1,0 +1,57 @@
+$def with (profesores)
+
+<section class="encabezado">
+    <h1>PROFESORES REGISTRADOS</h1>
+    <span class="migas">Inicio › Profesores</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta">
+        <div class="barra-acciones">
+            <a class="boton boton-verde" href="$ruta('insertar_profesor')">+ Agregar profesor</a>
+            <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Ver alumnos</a>
+        </div>
+
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>PROFESOR</th>
+                    <th>CORREO INSTITUCIONAL</th>
+                    <th>ROL</th>
+                    <th>ESTADO</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                $for p in profesores:
+                    <tr>
+                        <td>
+                            <div class="jugador">
+                                <img src="/static/fotos/$p['foto']" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $p['nombre']">
+                                <div><b>$p['nombre']</b><small>Matrícula $p['matricula']</small></div>
+                            </div>
+                        </td>
+                        <td>$p['email']</td>
+                        <td>Entrenador / Profesor</td>
+                        <td>
+                            $if p.get('activo', True):
+                                <span class="etiqueta et-activo">Activo</span>
+                            $else:
+                                <span class="etiqueta et-baja">Baja</span>
+                        </td>
+                        <td class="acciones-fila">
+                            <a class="accion" href="$ruta('editar_profesor', p['id_hash'])">Editar</a>
+                            $if p.get('activo', True):
+                                <a class="accion texto-rojo" href="$ruta('cambiar_estado_profesor', p['id_hash'])">Dar de baja</a>
+                            $else:
+                                <a class="accion texto-verde" href="$ruta('cambiar_estado_profesor', p['id_hash'])">Reactivar</a>
+                        </td>
+                    </tr>
+            </tbody>
+        </table>
+
+        $if profesores == []:
+            <p class="vacio">No hay profesores registrados.</p>
+    </article>
+</section>

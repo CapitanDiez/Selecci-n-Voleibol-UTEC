@@ -1,4 +1,5 @@
 $ sesion = web.config.sesion
+$ rol = sesion.get('rol', '')
 
 <section class="encabezado">
     <h1>BIENVENIDO</h1>
@@ -9,9 +10,12 @@ $ sesion = web.config.sesion
 <section class="contenido">
     <article class="tarjeta mensaje">
         <h2>Hola, $sesion.get('nombre', '')</h2>
-        <p>Entraste como <b>$sesion.get('rol', '')</b>. Desde el menú de la izquierda puedes ir a las secciones de tu rol.</p>
+        <p>Entraste como <b>$rol</b>. Desde el menú de la izquierda puedes ir a las secciones de tu rol.</p>
         <br>
         <a class="boton boton-verde" href="$ruta('lista_alumnos')">Ver lista de alumnos</a>
-        <a class="boton boton-blanco" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+        $if rol == 'coordinacion':
+            <a class="boton boton-verde" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
+            <a class="boton boton-azul" href="$ruta('insertar_profesor')">+ Profesor</a>
+        <a class="boton boton-blanco js-confirmar-cierre" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
     </article>
 </section>

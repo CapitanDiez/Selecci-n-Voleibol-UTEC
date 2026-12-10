@@ -1,0 +1,66 @@
+$def with (datos, errores, id_hash)
+$ partes = datos.get('nombre', '').strip().split()
+$ nombre_val = datos.get('nombre') if 'primer_apellido' in datos else (' '.join(partes[:-2]) if len(partes) > 2 else (partes[0] if len(partes) >= 1 else ''))
+$ primer_ap_val = datos.get('primer_apellido') if 'primer_apellido' in datos else (partes[-2] if len(partes) > 2 else (partes[1] if len(partes) == 2 else ''))
+$ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos else (partes[-1] if len(partes) > 2 else '')
+
+<section class="encabezado">
+    <h1>EDITAR PROFESOR</h1>
+    <span class="migas">Inicio › Profesores › Editar profesor</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    $if datos == {}:
+        <article class="tarjeta mensaje">
+            <h2>Profesor no encontrado</h2>
+            <a class="boton boton-blanco" href="$ruta('lista_profesores')">Regresar a profesores</a>
+        </article>
+    $else:
+        <article class="tarjeta datos angosta">
+            <h4>DATOS DEL PROFESOR</h4>
+            <form class="formulario" method="POST" action="$ruta('editar_profesor', id_hash)">
+                $for error in errores:
+                    <div class="error">$error</div>
+
+                <div class="fila tres">
+                    <div>
+                        <label for="nombre">Nombre(s) *</label>
+                        <input type="text" name="nombre" id="nombre" value="$nombre_val" required>
+                    </div>
+                    <div>
+                        <label for="primer_apellido">Primer apellido *</label>
+                        <input type="text" name="primer_apellido" id="primer_apellido" value="$primer_ap_val" required>
+                    </div>
+                    <div>
+                        <label for="segundo_apellido">Segundo apellido *</label>
+                        <input type="text" name="segundo_apellido" id="segundo_apellido" value="$segundo_ap_val" required>
+                    </div>
+                </div>
+
+                <div class="fila dos">
+                    <div>
+                        <label for="email">Correo institucional</label>
+                        <input type="email" id="email" value="$datos.get('email', '')" readonly>
+                    </div>
+                    <div>
+                        <label for="activo">Estado *</label>
+                        <select name="activo" id="activo" required>
+                            $if datos.get('activo', True):
+                                <option value="true" selected>Activo</option>
+                                <option value="false">Inactivo</option>
+                            $else:
+                                <option value="true">Activo</option>
+                                <option value="false" selected>Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="acciones">
+                    <small>* Campos obligatorios</small>
+                    <a class="boton boton-blanco" href="$ruta('lista_profesores')">Cancelar</a>
+                    <button type="submit" class="boton boton-verde">Guardar cambios</button>
+                </div>
+            </form>
+        </article>
+</section>

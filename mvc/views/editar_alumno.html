@@ -1,4 +1,5 @@
-$def with (datos, errores, carreras, posiciones, id_hash)
+$def with (datos, errores, carreras, posiciones, turnos, periodos, id_hash)
+$ rol = web.config.sesion.get('rol', '')
 $ partes = datos.get('nombre', '').strip().split()
 $ nombre_val = datos.get('nombre_solo') if 'nombre_solo' in datos else (' '.join(partes[:-2]) if len(partes) > 2 else (partes[0] if len(partes) >= 1 else ''))
 $ primer_ap_val = datos.get('primer_apellido') if 'primer_apellido' in datos else (partes[-2] if len(partes) > 2 else (partes[1] if len(partes) == 2 else ''))
@@ -25,24 +26,13 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                     <p>Vista previa</p>
                     <div class="previa-datos">
                         <div><b id="previa-matricula">$datos.get('matricula', '')</b><small>MATRÍCULA</small></div>
-                        <div><b id="previa-rama">$datos.get('rama', '')</b><small>RAMA</small></div>
-                        <div><b>#<span id="previa-numero">$datos.get('numero_playera', '')</span></b><small>PLAYERA</small></div>
+                        <div><b id="previa-turno">$(datos.get('turno') or '—')</b><small>TURNO</small></div>
+                        <div><b id="previa-periodo">$(datos.get('periodo') or '—')</b><small>PERIODO</small></div>
                         $if datos.get('estado') == 'baja':
                             <div><b class="texto-rojo">BAJA</b><small>ESTADO</small></div>
                         $else:
                             <div><b class="texto-verde">ACTIVO</b><small>ESTADO</small></div>
                     </div>
-                </article>
-
-                <article class="tarjeta reglas">
-                    <h4>Reglas de edición</h4>
-                    <ul>
-                        <li>Todos los campos con * son obligatorios.</li>
-                        <li>La matrícula no puede ser de otro alumno.</li>
-                        <li>El número de playera no se repite en la misma rama.</li>
-                        <li>El estado se cambia con «Dar de baja» o «Reactivar».</li>
-                        <li>Foto opcional: si no eliges una, se queda la actual.</li>
-                    </ul>
                 </article>
             </aside>
 
@@ -62,8 +52,8 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                             <input type="text" name="primer_apellido" id="primer_apellido" value="$primer_ap_val" required>
                         </div>
                         <div>
-                            <label for="segundo_apellido">Segundo apellido</label>
-                            <input type="text" name="segundo_apellido" id="segundo_apellido" value="$segundo_ap_val">
+                            <label for="segundo_apellido">Segundo apellido *</label>
+                            <input type="text" name="segundo_apellido" id="segundo_apellido" value="$segundo_ap_val" required>
                         </div>
                     </div>
 
@@ -74,7 +64,7 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                         </div>
                         <div>
                             <label for="correo">Correo institucional *</label>
-                            <input type="email" name="correo" id="correo" value="$datos.get('correo', '')" required>
+                            <input type="email" name="correo" id="correo" value="$datos.get('correo', '')" readonly required>
                         </div>
                         <div>
                             <label for="telefono">Teléfono</label>
@@ -111,48 +101,93 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                         </div>
                     </div>
 
-                    <div class="fila tres">
+                    <div class="fila dos">
                         <div>
-                            <label for="rama">Rama *</label>
-                            <select name="rama" id="rama" required>
+                            <label for="turno">Turno *</label>
+                            <select name="turno" id="turno" required>
                                 <option value="">Selecciona</option>
-                                $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
-                                    $if valor == datos.get('rama', ''):
+                                $for valor, texto in turnos:
+                                    $if valor == datos.get('turno', ''):
                                         <option value="$valor" selected>$texto</option>
                                     $else:
                                         <option value="$valor">$texto</option>
                             </select>
                         </div>
                         <div>
-                            <label for="posicion">Posición *</label>
-                            <select name="posicion" id="posicion" required>
+                            <label for="periodo">Periodo *</label>
+                            <select name="periodo" id="periodo" required>
                                 <option value="">Selecciona</option>
-                                $for valor, texto in posiciones:
-                                    $if valor == datos.get('posicion', ''):
-                                        <option value="$valor" selected>$texto</option>
+                                $for periodo in periodos:
+                                    $if periodo == datos.get('periodo', ''):
+                                        <option value="$periodo" selected>$periodo</option>
                                     $else:
-                                        <option value="$valor">$texto</option>
+                                        <option value="$periodo">$periodo</option>
                             </select>
-                        </div>
-                        <div>
-                            <label for="numero_playera">Número de playera *</label>
-                            <input type="number" name="numero_playera" id="numero_playera" min="0" max="99" value="$datos.get('numero_playera', '')" required>
                         </div>
                     </div>
 
-                    <div class="fila">
-                        <div>
-                            <label for="foto">Cambiar foto</label>
-                            <input type="file" name="foto" id="foto" accept=".jpg,.jpeg,.png,.webp">
+                    $if rol == 'entrenador':
+                        <div class="fila tres">
+                            <div>
+                                <label for="rama">Rama *</label>
+                                <select name="rama" id="rama" required>
+                                    <option value="">Selecciona</option>
+                                    $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
+                                        $if valor == datos.get('rama', ''):
+                                            <option value="$valor" selected>$texto</option>
+                                        $else:
+                                            <option value="$valor">$texto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="posicion">Posición *</label>
+                                <select name="posicion" id="posicion" required>
+                                    <option value="">Selecciona</option>
+                                    $for valor, texto in posiciones:
+                                        $if valor == datos.get('posicion', ''):
+                                            <option value="$valor" selected>$texto</option>
+                                        $else:
+                                            <option value="$valor">$texto</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="numero_playera">Número de playera *</label>
+                                <input type="number" name="numero_playera" id="numero_playera" min="0" max="99" value="$datos.get('numero_playera', '')" required>
+                            </div>
                         </div>
-                    </div>
+
+                        <div class="fila">
+                            <div>
+                                <label for="foto">Cambiar foto</label>
+                                <input type="file" name="foto" id="foto" accept=".jpg,.jpeg,.png,.webp">
+                            </div>
+                        </div>
 
                     <div class="acciones">
                         <small>* Campos obligatorios</small>
-                        <a class="boton boton-blanco" href="$ruta('lista_alumnos')?rama=$datos.get('rama', 'femenil')">Cancelar</a>
+                        <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Cancelar</a>
                         <button type="submit" class="boton boton-verde">Guardar cambios</button>
                     </div>
                 </form>
             </article>
         </div>
 </section>
+
+<script>
+    (function () {
+        var inputMat = document.getElementById('matricula');
+        var inputCorreo = document.getElementById('correo');
+        var previaMat = document.getElementById('previa-matricula');
+        var dominio = '@utectulancingo.edu.mx';
+
+        if (inputMat && inputCorreo) {
+            inputMat.addEventListener('input', function () {
+                var mat = inputMat.value.trim();
+                inputCorreo.value = mat ? mat + dominio : '';
+                if (previaMat) {
+                    previaMat.textContent = mat || '———';
+                }
+            });
+        }
+    })();
+</script>

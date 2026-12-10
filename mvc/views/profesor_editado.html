@@ -1,0 +1,19 @@
+$def with (profesor)
+
+<section class="encabezado">
+    <h1>EDITAR PROFESOR</h1>
+    <span class="migas">Inicio › Profesores › Editar profesor</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        <h2 class="texto-verde">Cambios del profesor guardados correctamente</h2>
+        <div class="jugador">
+            <img src="/static/fotos/$profesor['foto']" alt="Foto de $profesor['nombre']">
+            <div><b>$profesor['nombre']</b><small>$profesor['email']</small></div>
+        </div>
+        <br>
+        <a class="boton boton-blanco" href="$ruta('lista_profesores')">Regresar a profesores</a>
+    </article>
+</section>

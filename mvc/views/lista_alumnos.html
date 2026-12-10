@@ -49,8 +49,10 @@ $ rol = web.config.sesion.get('rol', '')
                         <a href="$ruta('lista_alumnos')?rama=$filtros.rama&estado=$valor">$texto</a>
             </div>
 
-            $if rol in ['entrenador', 'capitan']:
+            $if rol == 'coordinacion':
                 <a class="boton boton-verde" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
+                <a class="boton boton-azul" href="$ruta('insertar_profesor')">+ Profesor</a>
+                <a class="boton boton-blanco" href="$ruta('lista_profesores')">Ver profesores</a>
         </form>
 
         <table class="tabla">
@@ -63,7 +65,7 @@ $ rol = web.config.sesion.get('rol', '')
                     <th>NÚM.</th>
                     <th>ASISTENCIA</th>
                     <th>ESTADO</th>
-                    $if rol == 'entrenador':
+                    $if rol in ['entrenador', 'coordinacion']:
                         <th></th>
                 </tr>
             </thead>
@@ -78,8 +80,13 @@ $ rol = web.config.sesion.get('rol', '')
                         </td>
                         <td>$alumno['carrera']</td>
                         <td>$alumno['cuatrimestre']°</td>
-                        <td>$alumno['posicion'].capitalize()</td>
-                        <td class="numero">#$alumno['numero_playera']</td>
+                        <td>$(alumno.get('posicion') or '—').capitalize()</td>
+                        <td class="numero">
+                            $if alumno.get('numero_playera') is not None:
+                                #$alumno['numero_playera']
+                            $else:
+                                —
+                        </td>
                         <td>
                             $if alumno['cumple_asistencia']:
                                 <span class="barra-asist"><span data-porcentaje="$alumno['porcentaje']"></span></span>
@@ -95,13 +102,14 @@ $ rol = web.config.sesion.get('rol', '')
                             $else:
                                 <span class="etiqueta et-baja">Baja</span>
                         </td>
-                        $if rol == 'entrenador':
+                        $if rol in ['entrenador', 'coordinacion']:
                             <td class="acciones-fila">
                                 <a class="accion" href="$ruta('editar_alumno', alumno['id_hash'])">Editar</a>
-                                $if alumno['estado'] == 'activo':
-                                    <a class="accion texto-rojo" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Dar de baja</a>
-                                $else:
-                                    <a class="accion texto-verde" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Reactivar</a>
+                                $if rol == 'entrenador':
+                                    $if alumno['estado'] == 'activo':
+                                        <a class="accion texto-rojo" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Dar de baja</a>
+                                    $else:
+                                        <a class="accion texto-verde" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Reactivar</a>
                             </td>
                     </tr>
             </tbody>

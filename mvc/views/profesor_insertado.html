@@ -1,0 +1,21 @@
+$def with (profesor)
+
+<section class="encabezado">
+    <h1>AGREGAR PROFESOR</h1>
+    <span class="migas">Inicio › Alumnos › Agregar profesor</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        <h2 class="texto-verde">Profesor registrado correctamente</h2>
+        <div class="jugador">
+            <img src="/static/fotos/$profesor['foto']" alt="Foto de $profesor['nombre']">
+            <div><b>$profesor['nombre']</b><small>Matrícula $profesor['matricula']</small></div>
+        </div>
+        <p>Correo: <b>$profesor['correo']</b> · Contraseña: <b>$profesor['contrasena']</b> · <span class="etiqueta et-activo">Activo</span></p>
+        <br>
+        <a class="boton boton-verde" href="$ruta('insertar_profesor')">Agregar otro profesor</a>
+        <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Regresar a la lista</a>
+    </article>
+</section>

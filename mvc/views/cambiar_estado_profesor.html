@@ -1,0 +1,33 @@
+$def with (profesor, id_hash)
+
+<section class="encabezado">
+    <h1>ESTADO DEL PROFESOR</h1>
+    <span class="migas">Inicio › Profesores › Estado</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        $if profesor == []:
+            <h2>Profesor no encontrado</h2>
+            <a class="boton boton-blanco" href="$ruta('lista_profesores')">Regresar a profesores</a>
+        $else:
+            <div class="jugador">
+                <img src="/static/fotos/$(profesor[0].get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $profesor[0]['nombre']">
+                <div><b>$profesor[0]['nombre']</b><small>Matrícula $profesor[0]['matricula']</small></div>
+            </div>
+            <p>Correo institucional: <b>$profesor[0]['email']</b></p>
+
+            <form method="POST" action="$ruta('cambiar_estado_profesor', id_hash)">
+                $if profesor[0].get('activo', True):
+                    <p>Estado actual: <span class="etiqueta et-activo">Activo</span></p>
+                    <p>Al darlo de baja no se borra su registro: conserva su historial en el sistema y su acceso queda suspendido hasta que sea reactivado.</p>
+                    <button type="submit" class="boton boton-rojo">Dar de baja</button>
+                $else:
+                    <p>Estado actual: <span class="etiqueta et-baja">Baja</span></p>
+                    <p>Al reactivarlo volverá a tener acceso al sistema con su correo institucional.</p>
+                    <button type="submit" class="boton boton-verde">Reactivar</button>
+                <a class="boton boton-blanco" href="$ruta('lista_profesores')">Cancelar</a>
+            </form>
+    </article>
+</section>

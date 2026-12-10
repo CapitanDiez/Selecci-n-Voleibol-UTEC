@@ -1,35 +1,57 @@
-from typing import Any, cast
+import os
 import logging
+from typing import Any, cast
+from supabase import create_client, Client
+from dotenv import load_dotenv
 from mvc.models.model_base import ModelBase
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
 
 class ModelAlumnos(ModelBase):
-    """Gestión de alumnos (RF-02, RF-11, RF-12) y asistencias (RF-06, RF-13).
-    La conexión a Supabase y generarHash/validarHash vienen de ModelBase."""
+    """Consultas de alumnos en Supabase (tabla 'jugadores')."""
 
-    def obtenerAlumnos(self) -> list[dict[str, Any]]:
+    def __init__(self) -> None:
+        super().__init__()
         try:
-            response = self.supabase.table("jugadores").select("*").order("nombre").execute()
-            return cast(list[dict[str, Any]], response.data or [])
+            self.supabase: Client = create_client(
+                os.environ.get("SUPABASE_URL", ""),
+                os.environ.get("SUPABASE_KEY", "")
+            )
         except Exception as error:
-            logger.error("ERROR 203: %s", error)
-            print(f"ERROR 203: {str(error)}")
-            return []
+            logger.error("ERROR 200: %s", error)
+            print(f"ERROR 200: {str(error)}")
 
-    def obtenerActivos(self, rama: str) -> list[dict[str, Any]]:
-        """RF-03: solo alumnos con estado 'activo' de una rama."""
+    def obtenerAlumnos(self, rama: str = "", estado: str = "", buscar: str = "") -> list[dict[str, Any]]:
+        """Obtiene los alumnos filtrados por rama, estado y búsqueda por nombre o matrícula."""
         try:
-            response = self.supabase.table("jugadores").select("*").eq("rama", rama).eq("estado", "activo").order("nombre").execute()
-            return cast(list[dict[str, Any]], response.data or [])
+            query = self.supabase.table("jugadores").select("*")
+            if rama != "":
+                query = query.eq("rama", rama)
+            if estado == "activos":
+                query = query.eq("estado", "activo")
+            elif estado == "baja":
+                query = query.eq("estado", "baja")
+
+            response = query.order("nombre").execute()
+            alumnos = cast(list[dict[str, Any]], response.data or [])
+
+            if buscar != "":
+                texto = buscar.lower()
+                alumnos = [
+                    a for a in alumnos
+                    if texto in str(a.get("nombre", "")).lower() or texto in str(a.get("matricula", "")).lower()
+                ]
+            return alumnos
         except Exception as error:
-            logger.error("ERROR 210: %s", error)
-            print(f"ERROR 210: {str(error)}")
+            logger.error("ERROR 201: %s", error)
+            print(f"ERROR 201: {str(error)}")
             return []
 
     def buscarAlumno(self, id_hash: str) -> list[dict[str, Any]]:
-        """Busca por 'id:HASH'. Si la firma no es válida regresa lista vacía."""
+        """Busca un alumno por su identificador firmado 'id:HASH'."""
         try:
             id = self.validarHash(id_hash)
             if id is None:
@@ -37,89 +59,75 @@ class ModelAlumnos(ModelBase):
             response = self.supabase.table("jugadores").select("*").eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
-            logger.error("ERROR 204: %s", error)
-            print(f"ERROR 204: {str(error)}")
+            logger.error("ERROR 202: %s", error)
+            print(f"ERROR 202: {str(error)}")
             return []
 
     def existeMatricula(self, matricula: str, excluir_id: int | None = None) -> bool:
-        """RF-11: la matrícula no puede estar registrada."""
+        """Verifica si una matrícula ya existe en la tabla jugadores."""
         try:
-            consulta = self.supabase.table("jugadores").select("id").eq("matricula", matricula)
+            query = self.supabase.table("jugadores").select("id").eq("matricula", matricula)
             if excluir_id is not None:
-                consulta = consulta.neq("id", excluir_id)
-            response = consulta.execute()
+                query = query.neq("id", excluir_id)
+            response = query.execute()
             return response.data != []
         except Exception as error:
-            logger.error("ERROR 205: %s", error)
-            print(f"ERROR 205: {str(error)}")
+            logger.error("ERROR 203: %s", error)
+            print(f"ERROR 203: {str(error)}")
             return False
 
     def existeNumero(self, rama: str, numero_playera: int, excluir_id: int | None = None) -> bool:
-        """RF-11: el número de playera no se repite dentro de la misma rama."""
+        """Verifica si el número de playera ya está ocupado dentro de la misma rama."""
         try:
-            consulta = self.supabase.table("jugadores").select("id").eq("rama", rama).eq("numero_playera", numero_playera)
+            query = (
+                self.supabase.table("jugadores")
+                .select("id")
+                .eq("rama", rama)
+                .eq("numero_playera", numero_playera)
+            )
             if excluir_id is not None:
-                consulta = consulta.neq("id", excluir_id)
-            response = consulta.execute()
+                query = query.neq("id", excluir_id)
+            response = query.execute()
             return response.data != []
         except Exception as error:
-            logger.error("ERROR 206: %s", error)
-            print(f"ERROR 206: {str(error)}")
+            logger.error("ERROR 204: %s", error)
+            print(f"ERROR 204: {str(error)}")
             return False
 
     def insertarAlumno(self, datos: dict[str, Any]) -> list[dict[str, Any]]:
-        """RF-11: guarda al alumno con estado 'activo'."""
+        """RF-11: inserta un nuevo alumno en la tabla jugadores."""
         try:
-            datos["estado"] = "activo"
+            datos.setdefault("estado", "activo")
             response = self.supabase.table("jugadores").insert(datos).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
-            logger.error("ERROR 207: %s", error)
-            print(f"ERROR 207: {str(error)}")
+            logger.error("ERROR 205: %s", error)
+            print(f"ERROR 205 al insertar alumno: {str(error)}")
             return []
 
     def actualizarAlumno(self, id_hash: str, datos: dict[str, Any]) -> list[dict[str, Any]]:
-        """Editar alumno: actualiza sus datos. No cambia el estado (eso es RF-12)."""
+        """RF-12: actualiza los datos de un alumno identificado por 'id:HASH'."""
         try:
             id = self.validarHash(id_hash)
             if id is None:
+                logger.warning("Hash inválido al actualizar alumno: %s", id_hash)
                 return []
-            datos.pop("estado", None)
-            datos.pop("id", None)
             response = self.supabase.table("jugadores").update(datos).eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
-            logger.error("ERROR 211: %s", error)
-            print(f"ERROR 211: {str(error)}")
+            logger.error("ERROR 206: %s", error)
+            print(f"ERROR 206 al actualizar alumno: {str(error)}")
             return []
 
-    def cambiarEstado(self, id_hash: str, estado: str) -> list[dict[str, Any]]:
-        """RF-12: cambia a 'baja' o 'activo' sin borrar el registro ni su historial."""
+    def cambiarEstadoAlumno(self, id_hash: str, nuevo_estado: str) -> list[dict[str, Any]]:
+        """RF-13: cambia el estado ('activo' o 'baja') de un alumno sin borrar su registro."""
         try:
             id = self.validarHash(id_hash)
             if id is None:
                 return []
-            response = self.supabase.table("jugadores").update({"estado": estado}).eq("id", id).execute()
+            response = self.supabase.table("jugadores").update({"estado": nuevo_estado}).eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
-            logger.error("ERROR 208: %s", error)
-            print(f"ERROR 208: {str(error)}")
+            logger.error("ERROR 207: %s", error)
+            print(f"ERROR 207 al cambiar estado: {str(error)}")
             return []
-
-    def obtenerAsistencias(self) -> list[dict[str, Any]]:
-        """Asistencias de todos los alumnos, de la más reciente a la más antigua."""
-        try:
-            response = self.supabase.table("asistencias").select("*").order("entrenamiento_id", desc=True).execute()
-            return cast(list[dict[str, Any]], response.data or [])
-        except Exception as error:
-            logger.error("ERROR 209: %s", error)
-            print(f"ERROR 209: {str(error)}")
-            return []
-
-
-if __name__ == "__main__":
-    model_alumnos = ModelAlumnos()
-    print(model_alumnos.obtenerAlumnos())
-    firma = model_alumnos.generarHash(1)
-    print(firma, model_alumnos.validarHash(firma), model_alumnos.validarHash("1:alterado"))
-    

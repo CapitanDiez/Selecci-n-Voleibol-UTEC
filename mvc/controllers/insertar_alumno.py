@@ -3,15 +3,17 @@ import logging
 from typing import Any
 from mvc.models.auth_users import AuthUsers
 from mvc.models.model_alumnos import ModelAlumnos
-from mvc.models.model_fotos import ModelFotos, FOTO_DEFAULT
+from mvc.models.model_fotos import FOTO_DEFAULT
 
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
 render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
+DOMINIO_CORREO = "@utectulancingo.edu.mx"
+
 CARRERAS: list[str] = [
-    "Tecnologías de la información e Innovación Digital",
+    "TI e Innovación Digital",
     "Mecatrónica",
     "Contaduría",
     "Energías Renovables",
@@ -34,9 +36,31 @@ POSICIONES: list[tuple[str, str]] = [
     ("libero", "Líbero"),
 ]
 
-OBLIGATORIOS: list[str] = ["nombre", "primer_apellido", "matricula", "correo", "edad", "cuatrimestre", "carrera", "rama", "posicion", "numero_playera"]
+TURNOS: list[tuple[str, str]] = [
+    ("matutino", "Matutino"),
+    ("vespertino", "Vespertino"),
+]
 
-ROLES = ["entrenador", "capitan"]
+PERIODOS: list[str] = [
+    "SEP-DIC",
+    "ENE-ABR",
+    "MAY-AGO",
+]
+
+OBLIGATORIOS: list[str] = [
+    "nombre",
+    "primer_apellido",
+    "segundo_apellido",
+    "matricula",
+    "correo",
+    "edad",
+    "cuatrimestre",
+    "carrera",
+    "turno",
+    "periodo",
+]
+
+ROLES = ["coordinacion"]
 
 
 def validarAlumno(datos: dict[str, Any], model_alumnos: ModelAlumnos, obligatorios: list[str], excluir_id: int | None = None) -> list[str]:
@@ -45,7 +69,7 @@ def validarAlumno(datos: dict[str, Any], model_alumnos: ModelAlumnos, obligatori
     errores: list[str] = []
 
     for campo in obligatorios:
-        if datos[campo] == "":
+        if datos.get(campo, "") == "":
             errores.append("Completa todos los campos marcados con *.")
             break
 
@@ -61,16 +85,22 @@ def validarAlumno(datos: dict[str, Any], model_alumnos: ModelAlumnos, obligatori
         errores.append("El cuatrimestre debe estar entre 1 y 11.")
     if datos["carrera"] != "" and datos["carrera"] not in CARRERAS:
         errores.append("Selecciona una carrera de la lista.")
-    if datos["rama"] != "" and datos["rama"] not in ["femenil", "varonil"]:
+
+    if "turno" in obligatorios and datos.get("turno", "") != "" and datos["turno"] not in [valor for valor, texto in TURNOS]:
+        errores.append("Selecciona un turno válido.")
+    if "periodo" in obligatorios and datos.get("periodo", "") != "" and datos["periodo"] not in PERIODOS:
+        errores.append("Selecciona un periodo válido.")
+
+    if "rama" in obligatorios and datos.get("rama", "") != "" and datos["rama"] not in ["femenil", "varonil"]:
         errores.append("Selecciona una rama válida.")
-    if datos["posicion"] != "" and datos["posicion"] not in [valor for valor, texto in POSICIONES]:
+    if "posicion" in obligatorios and datos.get("posicion", "") != "" and datos["posicion"] not in [valor for valor, texto in POSICIONES]:
         errores.append("Selecciona una posición de la lista.")
-    if datos["numero_playera"] != "" and (not datos["numero_playera"].isdigit() or not 0 <= int(datos["numero_playera"]) <= 99):
+    if "numero_playera" in obligatorios and datos.get("numero_playera", "") != "" and (not datos["numero_playera"].isdigit() or not 0 <= int(datos["numero_playera"]) <= 99):
         errores.append("El número de playera debe estar entre 0 y 99.")
 
     if datos["matricula"] != "" and model_alumnos.existeMatricula(datos["matricula"], excluir_id):
         errores.append(f"La matrícula {datos['matricula']} ya está registrada.")
-    if datos["rama"] != "" and datos["numero_playera"].isdigit():
+    if "rama" in obligatorios and datos.get("rama", "") != "" and datos.get("numero_playera", "").isdigit():
         if model_alumnos.existeNumero(datos["rama"], int(datos["numero_playera"]), excluir_id):
             errores.append(f"El número {datos['numero_playera']} ya lo usa otro alumno de la rama {datos['rama']}.")
 
@@ -78,7 +108,7 @@ def validarAlumno(datos: dict[str, Any], model_alumnos: ModelAlumnos, obligatori
 
 
 class InsertarAlumno:
-    """Agregar alumno: RF-02 (validación) y RF-11 (guardar)."""
+    """Agregar alumno: RF-02 (validación) y RF-11 (guardar). Exclusivo de coordinación."""
 
     def GET(self):
         auth_users = AuthUsers()
@@ -87,7 +117,7 @@ class InsertarAlumno:
         if not auth_users.tieneRol(ROLES):
             return render.sin_permiso()  # type: ignore
 
-        return render.insertar_alumno({}, [], CARRERAS, POSICIONES)  # type: ignore
+        return render.insertar_alumno({}, [], CARRERAS, TURNOS, PERIODOS)  # type: ignore
 
     def POST(self):
         auth_users = AuthUsers()
@@ -96,40 +126,29 @@ class InsertarAlumno:
         if not auth_users.tieneRol(ROLES):
             return render.sin_permiso()  # type: ignore
 
-        formulario = web.input(foto={})
+        formulario = web.input()
         datos: dict[str, Any] = {}
-        for campo in OBLIGATORIOS + ["segundo_apellido", "telefono"]:
+        for campo in OBLIGATORIOS + ["telefono"]:
             datos[campo] = str(formulario.get(campo, "")).strip()
+
+        if datos["matricula"] != "":
+            datos["correo"] = f"{datos['matricula']}{DOMINIO_CORREO}"
 
         errores: list[str] = []
 
         try:
             model_alumnos = ModelAlumnos()
-            model_fotos = ModelFotos()
 
             errores = validarAlumno(datos, model_alumnos, OBLIGATORIOS)
 
-            archivo = formulario.foto
-            hay_foto = hasattr(archivo, "filename") and archivo.filename != ""
-            if hay_foto and not model_fotos.extensionValida(archivo.filename):
-                errores.append("La foto debe ser .jpg, .jpeg, .png o .webp.")
-
             if errores != []:
-                return render.insertar_alumno(datos, errores, CARRERAS, POSICIONES)  # type: ignore
+                return render.insertar_alumno(datos, errores, CARRERAS, TURNOS, PERIODOS)  # type: ignore
 
             datos["foto"] = FOTO_DEFAULT
-            if hay_foto:
-                nombre_foto = model_fotos.guardarFoto(archivo)
-                if nombre_foto is None:
-                    errores.append("No se pudo guardar la foto.")
-                    return render.insertar_alumno(datos, errores, CARRERAS, POSICIONES)  # type: ignore
-                datos["foto"] = nombre_foto
-
             if datos["telefono"] == "":
                 datos["telefono"] = None
             datos["edad"] = int(datos["edad"])
             datos["cuatrimestre"] = int(datos["cuatrimestre"])
-            datos["numero_playera"] = int(datos["numero_playera"])
 
             registro = dict(datos)
             registro["nombre"] = f"{datos['nombre']} {datos['primer_apellido']} {datos['segundo_apellido']}".strip()
@@ -138,14 +157,14 @@ class InsertarAlumno:
 
             alumno = model_alumnos.insertarAlumno(registro)
             if alumno == []:
-                model_fotos.borrarFoto(datos["foto"])
                 errores.append("No se pudo guardar el alumno, intente de nuevo.")
-                return render.insertar_alumno(datos, errores, CARRERAS, POSICIONES)  # type: ignore
+                return render.insertar_alumno(datos, errores, CARRERAS, TURNOS, PERIODOS)  # type: ignore
 
-            logger.info("Alumno registrado: %s", datos["matricula"])
+            logger.info("Alumno registrado por coordinación: %s", datos["matricula"])
             return render.alumno_insertado(alumno)  # type: ignore
         except Exception as error:
             logger.error("ERROR 504: %s", error)
             print(f"ERROR 504: {str(error)}")
             errores.append("Ocurrió un error, intente de nuevo.")
-            return render.insertar_alumno(datos, errores, CARRERAS, POSICIONES)  # type: ignore
+            return render.insertar_alumno(datos, errores, CARRERAS, TURNOS, PERIODOS)  # type: ignore
+        

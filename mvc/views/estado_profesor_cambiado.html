@@ -1,0 +1,19 @@
+$def with (profesor)
+
+<section class="encabezado">
+    <h1>ESTADO DEL PROFESOR</h1>
+    <span class="migas">Inicio › Profesores › Estado</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        $if profesor == []:
+            <h2>Profesor no encontrado</h2>
+        $elif not profesor[0].get('activo', True):
+            <h2 class="texto-rojo">$profesor[0]['nombre'] fue dado de baja</h2>
+        $else:
+            <h2 class="texto-verde">$profesor[0]['nombre'] fue reactivado</h2>
+        <a class="boton boton-blanco" href="$ruta('lista_profesores')">Regresar a profesores</a>
+    </article>
+</section>
