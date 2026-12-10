@@ -57,14 +57,12 @@ class RegistrarPartido:
             if datos["rama"] not in ["femenil", "varonil"] or datos["rival"] == "" or fecha is None:
                 errores.append("Completa todos los campos marcados con *.")
 
-            # La competencia es opcional (un amistoso no tiene); si viene, se valida su firma
             competencia_id = None
             if datos["competencia"] != "":
                 competencia_id = model_partidos.validarHash(datos["competencia"])
                 if competencia_id is None:
                     errores.append("Competencia no válida.")
 
-            # RF-07: el resultado se calcula con los sets (gana quien gane más sets)
             resultado, error_sets = calcularResultado(datos["sets"])
             if error_sets != "":
                 errores.append(error_sets)
@@ -93,3 +91,4 @@ class RegistrarPartido:
             logger.error("ERROR 543: %s", error)
             print(f"ERROR 543: {str(error)}")
             return render.registrar_partido(datos, ["Ocurrió un error, intente de nuevo."], "", opcionesCompetencias())  # type: ignore
+        

@@ -3,9 +3,9 @@ import logging
 from datetime import date
 from typing import Any
 from mvc.models.auth_users import AuthUsers
-from mvc.models.model_jugadores import ModelJugadores
+from mvc.models.model_alumnos import ModelAlumnos
 from mvc.models.model_entrenamientos import ModelEntrenamientos
-from mvc.models.model_asistencias import ModelAsistencias, resumenJugador
+from mvc.models.model_asistencias import ModelAsistencias, resumenAlumno
 from mvc.models.model_base import hoy, aFecha, fechaCorta
 
 logger = logging.getLogger(__name__)
@@ -25,9 +25,9 @@ def inicioCuatrimestre(fecha: date) -> date:
     return date(fecha.year, 1, 1)
 
 
-def historialPorJugador(rama: str, desde: str, hasta: str) -> dict[str, Any]:
+def historialPorAlumno(rama: str, desde: str, hasta: str) -> dict[str, Any]:
     """
-    Calcula el historial de asistencias de los jugadores activos de una rama en un periodo.
+    Calcula el historial de asistencias de los alumnos activos de una rama en un periodo.
     Lo usan Historial de asistencias y Reportes.
     """
     resultado: dict[str, Any] = {"filas": [], "realizados": 0, "promedio": 0, "justificadas": 0, "posibles_bajas": 0}
@@ -47,16 +47,15 @@ def historialPorJugador(rama: str, desde: str, hasta: str) -> dict[str, Any]:
 
     suma = 0
     con_datos = 0
-    for j in ModelJugadores().obtenerActivos(rama):
-        # Registros del jugador en el periodo, del más reciente al más antiguo
+    for a_item in ModelAlumnos().obtenerActivos(rama):
         registros = []
         for a in asistencias:
-            if a["jugador_id"] == j["id"] and a["entrenamiento_id"] in fechas:
+            if a["jugador_id"] == a_item["id"] and a["entrenamiento_id"] in fechas:
                 registros.append(a)
         registros.sort(key=lambda a: fechas[a["entrenamiento_id"]], reverse=True)
 
-        resumen = resumenJugador(registros)
-        palabras = j["nombre"].split()
+        resumen = resumenAlumno(registros)
+        palabras = a_item["nombre"].split()
         iniciales = palabras[0][0] + (palabras[1][0] if len(palabras) > 1 else "")
 
         if resumen["posible_baja"]:
@@ -73,11 +72,11 @@ def historialPorJugador(rama: str, desde: str, hasta: str) -> dict[str, Any]:
         resultado["justificadas"] = resultado["justificadas"] + resumen["justificadas"]
 
         resumen.update({
-            "id": j["id"],
-            "nombre": j["nombre"],
-            "matricula": j["matricula"],
-            "foto": j.get("foto") or "default.png",
-            "numero": j["numero_playera"],
+            "id": a_item["id"],
+            "nombre": a_item["nombre"],
+            "matricula": a_item["matricula"],
+            "foto": a_item.get("foto") or "default.png",
+            "numero": a_item["numero_playera"],
             "iniciales": iniciales.upper(),
             "alerta": alerta,
         })
@@ -108,8 +107,7 @@ class HistorialAsistencias:
             if desde is None or hasta is None or desde > hasta:
                 errores.append("Revisa el periodo: la fecha inicial debe ser antes que la final.")
             else:
-                datos = historialPorJugador(filtros.rama, filtros.desde, filtros.hasta)
-                # Texto del periodo en día/mes/año, ej. "22/06/2026"
+                datos = historialPorAlumno(filtros.rama, filtros.desde, filtros.hasta)
                 datos["periodo"] = f"Del {fechaCorta(filtros.desde)} al {fechaCorta(filtros.hasta)}"
         except Exception as error:
             logger.error("ERROR 531: %s", error)
@@ -118,3 +116,4 @@ class HistorialAsistencias:
 
         datos["hoy"] = hoy().isoformat()
         return render.historial_asistencias(datos, filtros, errores)  # type: ignore
+    

@@ -26,10 +26,10 @@ RUTAS = {
     "login": cifrar_ruta("login"),
     "cerrar_sesion": cifrar_ruta("cerrar_sesion"),
     "index": "/",
-    "lista_jugadores": cifrar_ruta("lista_jugadores"),
-    "insertar_jugador": cifrar_ruta("insertar_jugador"),
-    "editar_jugador": cifrar_ruta("editar_jugador"),
-    "cambiar_estado_jugador": cifrar_ruta("cambiar_estado_jugador"),
+    "lista_alumnos": cifrar_ruta("lista_alumnos"),
+    "insertar_alumno": cifrar_ruta("insertar_alumno"),
+    "editar_alumno": cifrar_ruta("editar_alumno"),
+    "cambiar_estado_alumno": cifrar_ruta("cambiar_estado_alumno"),
     "entrenamientos": cifrar_ruta("entrenamientos"),
     "cancelar_entrenamiento": cifrar_ruta("cancelar_entrenamiento"),
     "pase_lista": cifrar_ruta("pase_lista"),
@@ -55,10 +55,10 @@ web.template.Template.globals["ruta"] = ruta
 from mvc.controllers.login import Login
 from mvc.controllers.cerrar_sesion import CerrarSesion
 from mvc.controllers.index import Index
-from mvc.controllers.lista_jugadores import ListaJugadores
-from mvc.controllers.insertar_jugador import InsertarJugador
-from mvc.controllers.editar_jugador import EditarJugador
-from mvc.controllers.cambiar_estado_jugador import CambiarEstadoJugador
+from mvc.controllers.lista_alumnos import ListaAlumnos
+from mvc.controllers.insertar_alumno import InsertarAlumno
+from mvc.controllers.editar_alumno import EditarAlumno
+from mvc.controllers.cambiar_estado_alumno import CambiarEstadoAlumno
 from mvc.controllers.entrenamientos import Entrenamientos
 from mvc.controllers.cancelar_entrenamiento import CancelarEntrenamiento
 from mvc.controllers.pase_lista import PaseLista
@@ -76,10 +76,10 @@ urls = (
     RUTAS["login"], "Login",
     RUTAS["cerrar_sesion"], "CerrarSesion",
     "/", "Index",
-    RUTAS["lista_jugadores"], "ListaJugadores",
-    RUTAS["insertar_jugador"], "InsertarJugador",
-    f"{RUTAS['editar_jugador']}/(.*)", "EditarJugador",
-    f"{RUTAS['cambiar_estado_jugador']}/(.*)", "CambiarEstadoJugador",
+    RUTAS["lista_alumnos"], "ListaAlumnos",
+    RUTAS["insertar_alumno"], "InsertarAlumno",
+    f"{RUTAS['editar_alumno']}/(.*)", "EditarAlumno",
+    f"{RUTAS['cambiar_estado_alumno']}/(.*)", "CambiarEstadoAlumno",
     RUTAS["entrenamientos"], "Entrenamientos",
     f"{RUTAS['cancelar_entrenamiento']}/(.*)", "CancelarEntrenamiento",
     RUTAS["pase_lista"], "PaseLista",
@@ -96,7 +96,6 @@ urls = (
 
 app = web.application(urls, globals())
 
-# Sesión de web.py (RTT05). Se guarda en web.config.sesion para usarla en todos los controladores
 sesion = web.session.Session(
     app,
     web.session.DiskStore("sesiones"),
@@ -106,4 +105,3 @@ web.config.sesion = sesion
 
 if __name__ == "__main__":
     app.run()
-    

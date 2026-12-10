@@ -3,7 +3,6 @@ import time
 import logging
 import hashlib
 
-# Configura el sistema de logging
 logger = logging.getLogger(__name__)
 
 CARPETA_FOTOS = "static/fotos/"
@@ -14,10 +13,9 @@ FOTO_DEFAULT = "default.png"
 
 
 class ModelFotos:
-    """RTT04: guarda y borra las fotos de los jugadores en static/fotos/."""
+    """RTT04: guarda y borra las fotos de los alumnos en static/fotos/."""
 
     def extensionValida(self, nombre_archivo: str) -> bool:
-        """Solo acepta .jpg, .jpeg, .png y .webp."""
         try:
             extension = os.path.splitext(nombre_archivo)[1].lower()
             return extension in EXTENSIONES
@@ -27,10 +25,6 @@ class ModelFotos:
             return False
 
     def guardarFoto(self, archivo) -> str | None:
-        """
-        Guarda la imagen con un timestamp al inicio para evitar nombres repetidos.
-        Regresa el nombre con el que se guardó, o None si falla.
-        """
         try:
             nombre_original = os.path.basename(archivo.filename)
             nombre = f"{int(time.time())}_{nombre_original.replace(' ', '_')}"
@@ -46,7 +40,6 @@ class ModelFotos:
         return hashlib.sha256(email.strip().lower().encode("utf-8")).hexdigest()[:24]
 
     def obtenerFotoPerfil(self, email: str) -> str | None:
-        """Devuelve el nombre del archivo privado al perfil, si ya tiene foto."""
         try:
             if not os.path.isdir(CARPETA_FOTOS_PERFIL):
                 return None
@@ -65,7 +58,6 @@ class ModelFotos:
             return None
 
     def guardarFotoPerfil(self, archivo, email: str) -> str | None:
-        """Valida y guarda una foto por cuenta, limitada a 2 MB y con nombre seguro."""
         temporal = None
         try:
             extension = os.path.splitext(os.path.basename(archivo.filename or ""))[1].lower()
@@ -105,7 +97,6 @@ class ModelFotos:
                 os.remove(temporal)
 
     def borrarFoto(self, nombre: str) -> bool:
-        """Borra el archivo si existe y no es la imagen por defecto."""
         try:
             ruta = CARPETA_FOTOS + nombre
             if nombre != FOTO_DEFAULT and os.path.exists(ruta):
@@ -115,3 +106,4 @@ class ModelFotos:
             logger.error("ERROR 303: %s", error)
             print(f"ERROR 303: {str(error)}")
             return False
+        

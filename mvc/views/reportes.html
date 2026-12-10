@@ -9,7 +9,7 @@ $ rol = web.config.sesion.get('rol', '')
 
 <section class="contenido">
     <div class="tipos-reporte no-imprimir">
-        $for valor, titulo, texto in [('general', 'REPORTE GENERAL', 'Asistencias y resultados por rango de fechas'), ('individual', 'REPORTE INDIVIDUAL', 'Entrenamientos, faltas y partidos de un jugador'), ('coordinacion', 'REPORTE PARA COORDINACIÓN', 'Plantilla activa y resultados de liga y torneos')]:
+        $for valor, titulo, texto in [('general', 'REPORTE GENERAL', 'Asistencias y resultados por rango de fechas'), ('individual', 'REPORTE INDIVIDUAL', 'Entrenamientos, faltas y partidos de un alumno'), ('coordinacion', 'REPORTE PARA COORDINACIÓN', 'Plantilla activa y resultados de liga y torneos')]:
             $if rol == 'entrenador' or valor == 'coordinacion':
                 $if filtros.tipo == valor:
                     <a class="tarjeta tipo sel" href="$ruta('reportes')?tipo=$valor"><b>$titulo</b><small>$texto</small></a>
@@ -30,8 +30,8 @@ $ rol = web.config.sesion.get('rol', '')
             <input type="hidden" name="ver" value="1">
             $if filtros.tipo == 'individual':
                 <div>
-                    <label for="jugador">Jugador</label>
-                    <select name="jugador" id="jugador" required>
+                    <label for="alumno">Alumno</label>
+                    <select name="alumno" id="alumno" required>
                         <option value="">Selecciona</option>
                         $for o in opciones:
                             $if o['sel']:
@@ -77,9 +77,9 @@ $ rol = web.config.sesion.get('rol', '')
                         <div><b class="verde">$reporte['ganados']</b><small>GANADOS</small></div>
                         <div><b class="texto-rojo">$reporte['perdidos']</b><small>PERDIDOS</small></div>
                     </div>
-                    <h3 class="subtitulo">Asistencia por jugador</h3>
+                    <h3 class="subtitulo">Asistencia por alumno</h3>
                     <table class="tabla">
-                        <thead><tr><th>JUGADOR</th><th>ASISTENCIAS</th><th>FALTAS</th><th>JUSTIFICADAS</th><th>PORCENTAJE</th></tr></thead>
+                        <thead><tr><th>ALUMNO</th><th>ASISTENCIAS</th><th>FALTAS</th><th>JUSTIFICADAS</th><th>PORCENTAJE</th></tr></thead>
                         <tbody>
                             $for f in reporte['filas']:
                                 <tr><td><b>$f['nombre']</b></td><td>$f['presentes']</td><td>$f['faltas']</td><td>$f['justificadas']</td><td><b>$f['porcentaje']%</b></td></tr>
@@ -127,17 +127,17 @@ $ rol = web.config.sesion.get('rol', '')
                 $else:
                     <p class="gris">Rama $filtros.rama</p>
                     <div class="mini-datos">
-                        <div><b class="azul">$len(reporte['jugadores'])</b><small>JUGADORES ACTIVOS</small></div>
+                        <div><b class="azul">$len(reporte['alumnos'])</b><small>ALUMNOS ACTIVOS</small></div>
                         <div><b class="verde">$reporte['totales']['liga']['ganados'] - $reporte['totales']['liga']['perdidos']</b><small>LIGA (G - P)</small></div>
                         <div><b class="verde">$reporte['totales']['torneo']['ganados'] - $reporte['totales']['torneo']['perdidos']</b><small>TORNEOS (G - P)</small></div>
                         <div><b class="azul">$reporte['ganados'] / $reporte['perdidos']</b><small>TOTAL GANADOS / PERDIDOS</small></div>
                     </div>
                     <h3 class="subtitulo">Plantilla activa</h3>
                     <table class="tabla">
-                        <thead><tr><th>JUGADOR</th><th>MATRÍCULA</th><th>CARRERA</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
+                        <thead><tr><th>ALUMNO</th><th>MATRÍCULA</th><th>CARRERA</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
                         <tbody>
-                            $for j in reporte['jugadores']:
-                                <tr><td><b>$j['nombre']</b></td><td>$j['matricula']</td><td>$j['carrera']</td><td>$j['posicion'].capitalize()</td><td class="numero">#$j['numero_playera']</td></tr>
+                            $for a in reporte['alumnos']:
+                                <tr><td><b>$a['nombre']</b></td><td>$a['matricula']</td><td>$a['carrera']</td><td>$a['posicion'].capitalize()</td><td class="numero">#$a['numero_playera']</td></tr>
                         </tbody>
                     </table>
                     <h3 class="subtitulo">Resultados de liga y torneos</h3>

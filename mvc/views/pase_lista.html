@@ -52,9 +52,9 @@ $def with (vista)
 
     $if vista['entrenamiento'] is not None:
         $if vista['registrado']:
-            <div class="info">Este entrenamiento <b>ya tiene pase de lista</b>. Cada jugador se registra una sola vez por entrenamiento.</div>
+            <div class="info">Este entrenamiento <b>ya tiene pase de lista</b>. Cada alumno se registra una sola vez por entrenamiento.</div>
         $else:
-            <div class="info">Solo aparecen los <b>jugadores activos</b> de la rama. Cada jugador se registra una sola vez por entrenamiento.</div>
+            <div class="info">Solo aparecen los <b>alumnos activos</b> de la rama. Cada alumno se registra una sola vez por entrenamiento.</div>
 
         <article class="tarjeta">
             <form id="form-asistencia" method="POST" action="$ruta('pase_lista')">
@@ -62,48 +62,48 @@ $def with (vista)
                 <input type="hidden" name="entrenamiento" value="$vista['entrenamiento']['hash']">
                 <table class="tabla">
                     <thead>
-                        <tr><th>JUGADOR</th><th>POSICIÓN</th><th>NÚM.</th><th>ASISTENCIA</th><th>MOTIVO</th></tr>
+                        <tr><th>ALUMNO</th><th>POSICIÓN</th><th>NÚM.</th><th>ASISTENCIA</th><th>MOTIVO</th></tr>
                     </thead>
                     <tbody>
-                        $for j in vista['jugadores']:
+                        $for a in vista['alumnos']:
                             <tr>
                                 <td>
                                     <div class="jugador">
-                                        <img src="/static/fotos/$j.get('foto', 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $j['nombre']">
-                                        <div><b>$j['nombre']</b><small>$j['matricula']</small></div>
+                                        <img src="/static/fotos/$a.get('foto', 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $a['nombre']">
+                                        <div><b>$a['nombre']</b><small>$a['matricula']</small></div>
                                     </div>
                                 </td>
-                                <td>$j['posicion']</td>
-                                <td class="numero">#$j['numero']</td>
+                                <td>$a['posicion']</td>
+                                <td class="numero">#$a['numero']</td>
                                 <td>
                                     <div class="marcas">
                                         $for valor, texto in [('presente', 'Presente'), ('falta', 'Falta'), ('justificada', 'Justificada')]:
-                                            $if j['estado'] == valor:
-                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor" checked><span>$texto</span></label>
+                                            $if a['estado'] == valor:
+                                                <label class="marca $valor"><input type="radio" name="estado_$a['id']" value="$valor" checked><span>$texto</span></label>
                                             $elif vista['registrado']:
-                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor" disabled><span>$texto</span></label>
+                                                <label class="marca $valor"><input type="radio" name="estado_$a['id']" value="$valor" disabled><span>$texto</span></label>
                                             $else:
-                                                <label class="marca $valor"><input type="radio" name="estado_$j['id']" value="$valor"><span>$texto</span></label>
+                                                <label class="marca $valor"><input type="radio" name="estado_$a['id']" value="$valor"><span>$texto</span></label>
                                     </div>
                                 </td>
                                 <td>
                                     $if vista['registrado']:
-                                        $j['motivo']
+                                        $a['motivo']
                                     $else:
-                                        <input type="text" class="motivo" name="motivo_$j['id']" value="$j['motivo']" placeholder="Solo si es justificada">
+                                        <input type="text" class="motivo" name="motivo_$a['id']" value="$a['motivo']" placeholder="Solo si es justificada">
                                 </td>
                             </tr>
                     </tbody>
                 </table>
-                $if vista['jugadores'] == []:
-                    <p class="vacio">No hay jugadores activos en esta rama.</p>
+                $if vista['alumnos'] == []:
+                    <p class="vacio">No hay alumnos activos en esta rama.</p>
                     <div class="pie-tabla">
                         <small></small>
                         <a class="boton boton-blanco" href="$ruta('entrenamientos')">Regresar a entrenamientos</a>
                     </div>
                 $elif not vista['registrado']:
                     <div class="pie-tabla">
-                        <small id="marcados-texto">Marca a cada jugador antes de guardar.</small>
+                        <small id="marcados-texto">Marca a cada alumno antes de guardar.</small>
                         <a class="boton boton-blanco" href="$ruta('entrenamientos')">Cancelar</a>
                         <button type="submit" class="boton boton-verde">Guardar asistencia</button>
                     </div>

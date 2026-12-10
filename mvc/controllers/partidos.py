@@ -2,7 +2,7 @@ import web
 import logging
 from typing import Any
 from mvc.models.auth_users import AuthUsers
-from mvc.models.model_jugadores import ModelJugadores
+from mvc.models.model_alumnos import ModelAlumnos
 from mvc.models.model_partidos import ModelPartidos, limiteDisponibilidad, MAXIMO_CONVOCADOS
 from mvc.models.model_base import hoy, aFecha, fechaCorta
 
@@ -11,7 +11,6 @@ logger = logging.getLogger(__name__)
 render_login = web.template.render("mvc/views")
 render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
-# El capitán solo ve resultados y registra la disponibilidad (RF-20)
 ROLES = ["entrenador", "capitan"]
 
 
@@ -36,17 +35,16 @@ class Partidos:
             for p in model_partidos.obtenerPartidos():
                 if p["rama"] == rama:
                     partidos.append(p)
-            jugadores = ModelJugadores().obtenerActivos(rama)
+            alumnos = ModelAlumnos().obtenerActivos(rama)
             ids_rama = []
-            for j in jugadores:
-                ids_rama.append(j["id"])
+            for a in alumnos:
+                ids_rama.append(a["id"])
             convocatorias = model_partidos.obtenerConvocatorias()
 
             nombres_competencia: dict[int, dict[str, Any]] = {}
             for c in competencias:
                 nombres_competencia[c["id"]] = c
 
-            # Tarjetas de cada competencia
             for c in competencias:
                 inicio = aFecha(c["fecha_inicio"])
                 fin = aFecha(c["fecha_fin"])
@@ -85,7 +83,6 @@ class Partidos:
                     "id_hash": model_partidos.generarHash(c["id"]),
                 })
 
-            # Tabla de partidos de la rama
             for p in partidos:
                 competencia = nombres_competencia.get(p["competencia_id"]) if p["competencia_id"] else None
                 vista["resultados"].append({
@@ -96,7 +93,6 @@ class Partidos:
                     "resultado": (p["resultado"] or "programado").capitalize(),
                 })
 
-            # RF-16: disponibilidad para el siguiente partido de liga de la rama
             siguiente = None
             for p in reversed(partidos):
                 competencia = nombres_competencia.get(p["competencia_id"]) if p["competencia_id"] else None
@@ -110,22 +106,22 @@ class Partidos:
                         respuestas[d["jugador_id"]] = d["puede_asistir"]
                 lista = []
                 confirmados = 0
-                for j in jugadores:
-                    if j["id"] in respuestas:
-                        respuesta = "Puede" if respuestas[j["id"]] else "No puede"
-                        if respuestas[j["id"]]:
+                for a in alumnos:
+                    if a["id"] in respuestas:
+                        respuesta = "Puede" if respuestas[a["id"]] else "No puede"
+                        if respuestas[a["id"]]:
                             confirmados = confirmados + 1
                     else:
                         respuesta = "Sin respuesta"
-                    lista.append({"nombre": j["nombre"], "respuesta": respuesta})
+                    lista.append({"nombre": a["nombre"], "respuesta": respuesta})
                 limite = limiteDisponibilidad(aFecha(siguiente["fecha"]))  # type: ignore
                 vista["disponibilidad"] = {
                     "titulo": fechaCorta(siguiente["fecha"]).upper(),
                     "partido": f"{nombres_competencia[siguiente['competencia_id']]['nombre']} vs {siguiente['rival']}",
-                    "jugadores": lista,
+                    "alumnos": lista,
                     "confirmados": confirmados,
-                    "total": len(jugadores),
-                    "porcentaje": round(confirmados * 100 / len(jugadores)) if len(jugadores) > 0 else 0,
+                    "total": len(alumnos),
+                    "porcentaje": round(confirmados * 100 / len(alumnos)) if len(alumnos) > 0 else 0,
                     "limite": fechaCorta(limite.isoformat()),
                     "abierta": hoy() <= limite,
                     "id_hash": model_partidos.generarHash(siguiente["id"]),
@@ -135,3 +131,4 @@ class Partidos:
             print(f"ERROR 541: {str(error)}")
 
         return render.partidos(vista, rama)  # type: ignore
+    

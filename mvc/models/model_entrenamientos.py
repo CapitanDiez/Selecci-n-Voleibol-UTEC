@@ -3,10 +3,8 @@ from datetime import date, timedelta
 import logging
 from mvc.models.model_base import ModelBase
 
-# Configura el sistema de logging
 logger = logging.getLogger(__name__)
 
-# RF-15: horario fijo (día de la semana: 0 = lunes ... 4 = viernes)
 HORARIO_FIJO: list[dict[str, Any]] = [
     {"dia": 0, "inicio": "13:00", "fin": "15:00"},
     {"dia": 1, "inicio": "16:30", "fin": "18:00"},
@@ -14,8 +12,7 @@ HORARIO_FIJO: list[dict[str, Any]] = [
     {"dia": 4, "inicio": "08:30", "fin": "10:30"},
 ]
 
-# Entrenamientos extra: solo los sábados de 13:00 a 16:00.
-DIA_EXTRA = 5  # date.weekday(): lunes=0, sábado=5
+DIA_EXTRA = 5
 HORA_EXTRA_INICIO = "13:00"
 HORA_EXTRA_FIN = "16:00"
 
@@ -26,9 +23,7 @@ class ModelEntrenamientos(ModelBase):
     """Entrenamientos: horario fijo (RF-15) y entrenamientos extra (RF-04)."""
 
     def obtenerEntrenamientos(self, desde: str, hasta: str) -> list[dict[str, Any]]:
-        """Entrenamientos entre dos fechas, ordenados por fecha y hora."""
         try:
-            # SELECT * FROM entrenamientos WHERE fecha BETWEEN ? AND ? ORDER BY fecha, hora_inicio;
             response = self.supabase.table("entrenamientos").select("*").gte("fecha", desde).lte("fecha", hasta).order("fecha").order("hora_inicio").execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -37,12 +32,10 @@ class ModelEntrenamientos(ModelBase):
             return []
 
     def buscarEntrenamiento(self, id_hash: str) -> list[dict[str, Any]]:
-        """Busca por 'id:HASH'. Si la firma no es válida regresa lista vacía."""
         try:
             id = self.validarHash(id_hash)
             if id is None:
                 return []
-            # SELECT * FROM entrenamientos WHERE id = ?;
             response = self.supabase.table("entrenamientos").select("*").eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -51,12 +44,9 @@ class ModelEntrenamientos(ModelBase):
             return []
 
     def hayEmpalme(self, fecha: str, inicio: str, fin: str, rama: str) -> bool:
-        """RF-04: revisa si choca con otro entrenamiento programado de la misma rama ese día."""
         try:
-            # SELECT * FROM entrenamientos WHERE fecha = ? AND rama = ? AND estado = 'programado';
             response = self.supabase.table("entrenamientos").select("*").eq("fecha", fecha).eq("rama", rama).eq("estado", "programado").execute()
             for otro in response.data or []:
-                # Se empalman si uno empieza antes de que el otro termine
                 if inicio < otro["hora_fin"][:5] and fin > otro["hora_inicio"][:5]:
                     return True
             return False
@@ -75,7 +65,6 @@ class ModelEntrenamientos(ModelBase):
                 "tipo": tipo,
                 "estado": "programado",
             }
-            # INSERT INTO entrenamientos(...) VALUES(...);
             response = self.supabase.table("entrenamientos").insert(datos).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -84,12 +73,10 @@ class ModelEntrenamientos(ModelBase):
             return []
 
     def cancelarEntrenamiento(self, id_hash: str) -> list[dict[str, Any]]:
-        """Cancela un entrenamiento sin borrarlo."""
         try:
             id = self.validarHash(id_hash)
             if id is None:
                 return []
-            # UPDATE entrenamientos SET estado = 'cancelado' WHERE id = ?;
             response = self.supabase.table("entrenamientos").update({"estado": "cancelado"}).eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -98,12 +85,6 @@ class ModelEntrenamientos(ModelBase):
             return []
 
     def generarSemana(self, lunes: date) -> int:
-        """
-        RF-15: crea los 4 entrenamientos del horario fijo para cada rama.
-        web.py no tiene un reloj que corra solo el lunes a las 00:00, así que se llama
-        al abrir Entrenamientos o Pase de lista y solo crea los que todavía no existen.
-        Regresa cuántos creó.
-        """
         creados = 0
         try:
             viernes = lunes + timedelta(days=4)
@@ -124,3 +105,4 @@ class ModelEntrenamientos(ModelBase):
             logger.error("ERROR 406: %s", error)
             print(f"ERROR 406: {str(error)}")
         return creados
+    

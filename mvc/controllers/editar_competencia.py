@@ -10,7 +10,6 @@ logger = logging.getLogger(__name__)
 render_login = web.template.render("mvc/views")
 render = web.template.render("mvc/views", base="template", globals={"web": web, "hoy": hoy, "ruta": web.config.ruta})
 
-# Solo el entrenador cambia las fechas de ligas y torneos
 ROLES = ["entrenador"]
 
 
@@ -28,7 +27,6 @@ def mostrarCompetencia(id_hash: str, mensaje: str, errores: list[str], fechas: d
                 "fecha_inicio": str(c["fecha_inicio"])[:10],
                 "fecha_fin": str(c["fecha_fin"])[:10],
             }
-            # Si hubo error se dejan las fechas que escribió el usuario
             if fechas is not None:
                 vista["competencia"]["fecha_inicio"] = fechas["fecha_inicio"]
                 vista["competencia"]["fecha_fin"] = fechas["fecha_fin"]
@@ -62,7 +60,6 @@ class EditarCompetencia:
 
         try:
             model_partidos = ModelPartidos()
-            # Si el HASH fue alterado, buscarCompetencia regresa []
             competencia = model_partidos.buscarCompetencia(id_hash)
             if competencia == []:
                 return mostrarCompetencia(id_hash, "", ["Competencia no encontrada."], None)
@@ -74,7 +71,6 @@ class EditarCompetencia:
                 return mostrarCompetencia(id_hash, "", ["Escribe la fecha de inicio y la de fin."], fechas)
             if fin < inicio:
                 return mostrarCompetencia(id_hash, "", ["La fecha de fin no puede ser antes de la fecha de inicio."], fechas)
-            # Si ya empezó se puede dejar su inicio igual, pero no poner otra fecha pasada
             if inicio < hoy() and fechas["fecha_inicio"] != str(c["fecha_inicio"])[:10]:
                 return mostrarCompetencia(id_hash, "", ["La fecha de inicio no puede ser una fecha pasada."], fechas)
             if fin < hoy():

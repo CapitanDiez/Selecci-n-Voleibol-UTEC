@@ -2,7 +2,7 @@ import web
 import logging
 from typing import Any
 from mvc.models.auth_users import AuthUsers
-from mvc.models.model_jugadores import ModelJugadores
+from mvc.models.model_alumnos import ModelAlumnos
 from mvc.models.model_partidos import ModelPartidos, MAXIMO_CONVOCADOS
 from mvc.models.model_base import fechaCorta, aFecha, hoy
 
@@ -15,7 +15,7 @@ ROLES = ["entrenador"]
 
 
 def mostrarConvocatoria(id_hash: str, rama: str, mensaje: str, errores: list[str], seleccion: list[int] | None):
-    vista: dict[str, Any] = {"competencia": None, "jugadores": [], "rama": rama, "mensaje": mensaje,
+    vista: dict[str, Any] = {"competencia": None, "alumnos": [], "rama": rama, "mensaje": mensaje,
                              "errores": errores, "id_hash": id_hash, "maximo": MAXIMO_CONVOCADOS, "marcados": 0}
     try:
         model_partidos = ModelPartidos()
@@ -35,12 +35,12 @@ def mostrarConvocatoria(id_hash: str, rama: str, mensaje: str, errores: list[str
                 if cv["competencia_id"] == c["id"]:
                     seleccion.append(cv["jugador_id"])
 
-        for j in ModelJugadores().obtenerActivos(rama):
-            marcado = j["id"] in seleccion
+        for a in ModelAlumnos().obtenerActivos(rama):
+            marcado = a["id"] in seleccion
             if marcado:
                 vista["marcados"] = vista["marcados"] + 1
-            vista["jugadores"].append({"id": j["id"], "nombre": j["nombre"], "posicion": j["posicion"].capitalize(),
-                                       "numero": j["numero_playera"], "marcado": marcado})
+            vista["alumnos"].append({"id": a["id"], "nombre": a["nombre"], "posicion": a["posicion"].capitalize(),
+                                     "numero": a["numero_playera"], "marcado": marcado})
     except Exception as error:
         logger.error("ERROR 561: %s", error)
         print(f"ERROR 561: {str(error)}")
@@ -62,7 +62,6 @@ def cambiarFechas(id_hash: str, rama: str, texto_inicio: str, texto_fin: str):
             return mostrarConvocatoria(id_hash, rama, "", ["Escribe la fecha de inicio y la de fin."], None)
         if fin < inicio:
             return mostrarConvocatoria(id_hash, rama, "", ["La fecha de fin no puede ser antes de la fecha de inicio."], None)
-        # Si el torneo ya empezó se puede dejar su inicio igual, pero no poner otra fecha pasada
         if inicio < hoy() and texto_inicio != str(c["fecha_inicio"])[:10]:
             return mostrarConvocatoria(id_hash, rama, "", ["La fecha de inicio no puede ser una fecha pasada."], None)
         if fin < hoy():
@@ -80,7 +79,7 @@ def cambiarFechas(id_hash: str, rama: str, texto_inicio: str, texto_fin: str):
 
 
 class Convocatoria:
-    """RF-17: convocatoria para un torneo, máximo 12 jugadores activos de la misma rama."""
+    """RF-17: convocatoria para un torneo, máximo 12 alumnos activos de la misma rama."""
 
     def GET(self, id_hash: str):
         auth_users = AuthUsers()
@@ -99,15 +98,13 @@ class Convocatoria:
         if not auth_users.tieneRol(ROLES):
             return render.sin_permiso()  # type: ignore
 
-        # jugadores=[] hace que web.py entregue todas las casillas marcadas como lista
-        formulario = web.input(rama="varonil", jugadores=[], accion="convocatoria", fecha_inicio="", fecha_fin="")
+        formulario = web.input(rama="varonil", alumnos=[], accion="convocatoria", fecha_inicio="", fecha_fin="")
         rama: str = formulario.rama
 
-        # Formulario de cambiar fechas del torneo
         if formulario.accion == "fechas":
             return cambiarFechas(id_hash, rama, formulario.fecha_inicio.strip(), formulario.fecha_fin.strip())
         seleccion: list[int] = []
-        for valor in formulario.jugadores:
+        for valor in formulario.alumnos:
             if str(valor).isdigit():
                 seleccion.append(int(valor))
 
@@ -117,17 +114,15 @@ class Convocatoria:
             if competencia == [] or competencia[0]["tipo"] != "torneo":
                 return mostrarConvocatoria(id_hash, rama, "", ["Torneo no encontrado."], seleccion)
 
-            # RF-17: solo jugadores activos de la rama y máximo 12
             activos = []
-            for j in ModelJugadores().obtenerActivos(rama):
-                activos.append(j["id"])
-            for jugador_id in seleccion:
-                if jugador_id not in activos:
-                    return mostrarConvocatoria(id_hash, rama, "", ["Solo se pueden convocar jugadores activos de la rama."], seleccion)
+            for a in ModelAlumnos().obtenerActivos(rama):
+                activos.append(a["id"])
+            for alumno_id in seleccion:
+                if alumno_id not in activos:
+                    return mostrarConvocatoria(id_hash, rama, "", ["Solo se pueden convocar alumnos activos de la rama."], seleccion)
             if len(seleccion) > MAXIMO_CONVOCADOS:
-                return mostrarConvocatoria(id_hash, rama, "", [f"Máximo {MAXIMO_CONVOCADOS} jugadores por torneo; marcaste {len(seleccion)}."], seleccion)
+                return mostrarConvocatoria(id_hash, rama, "", [f"Máximo {MAXIMO_CONVOCADOS} alumnos por torneo; marcaste {len(seleccion)}."], seleccion)
 
-            # Quita la convocatoria anterior de esta rama y guarda la nueva
             competencia_id = competencia[0]["id"]
             quitar = []
             for cv in model_partidos.obtenerConvocatorias():
@@ -136,7 +131,7 @@ class Convocatoria:
             if not model_partidos.guardarConvocatoria(competencia_id, quitar, seleccion):
                 return mostrarConvocatoria(id_hash, rama, "", ["No se pudo guardar la convocatoria, intente de nuevo."], seleccion)
 
-            logger.info("Convocatoria guardada: competencia %s, rama %s (%s jugadores)", competencia_id, rama, len(seleccion))
+            logger.info("Convocatoria guardada: competencia %s, rama %s (%s alumnos)", competencia_id, rama, len(seleccion))
             return mostrarConvocatoria(id_hash, rama, "Convocatoria guardada correctamente.", [], None)
         except Exception as error:
             logger.error("ERROR 562: %s", error)

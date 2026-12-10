@@ -1,0 +1,20 @@
+$def with (alumno)
+
+<section class="encabezado">
+    <h1>EDITAR ALUMNO</h1>
+    <span class="migas">Inicio › Alumnos › Editar alumno</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        <h2 class="texto-verde">Cambios guardados correctamente</h2>
+        <div class="jugador">
+            <img src="/static/fotos/$(alumno[0].get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $alumno[0]['nombre']">
+            <div><b>$alumno[0]['nombre']</b><small>Matrícula $alumno[0]['matricula']</small></div>
+        </div>
+        <p>Rama $alumno[0]['rama'] · Playera #$alumno[0]['numero_playera'] · Posición $alumno[0]['posicion']</p>
+        <br>
+        <a class="boton boton-blanco" href="$ruta('lista_alumnos')?rama=$alumno[0]['rama']">Regresar a la lista</a>
+    </article>
+</section>

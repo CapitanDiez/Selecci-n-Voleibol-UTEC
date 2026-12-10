@@ -12,8 +12,8 @@ class Index:
     """Página de bienvenida después de iniciar sesión."""
 
     def GET(self):
-        # RNT01: valida la sesión antes de ejecutar
         if not AuthUsers().sesionValida():
             return render_login.login("Inicie sesión para continuar", "error")  # type: ignore
 
         return render.index()  # type: ignore
+    

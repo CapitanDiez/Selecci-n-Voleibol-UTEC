@@ -1,8 +1,8 @@
 $def with (datos, errores, carreras, posiciones)
 
 <section class="encabezado">
-    <h1>AGREGAR JUGADOR</h1>
-    <span class="migas">Inicio › Jugadores › Agregar jugador</span>
+    <h1>AGREGAR ALUMNO</h1>
+    <span class="migas">Inicio › Alumnos › Agregar alumno</span>
 </section>
 <div class="banner"></div>
 
@@ -11,7 +11,7 @@ $def with (datos, errores, carreras, posiciones)
         <aside>
             <article class="tarjeta previa">
                 <img id="previa-foto" class="foto-previa" src="/static/fotos/default.png" alt="Vista previa de la foto">
-                <h3 id="previa-nombre">NUEVO JUGADOR</h3>
+                <h3 id="previa-nombre">NUEVO ALUMNO</h3>
                 <p>Vista previa</p>
                 <div class="previa-datos">
                     <div><b id="previa-matricula">———</b><small>MATRÍCULA</small></div>
@@ -27,14 +27,14 @@ $def with (datos, errores, carreras, posiciones)
                     <li>Todos los campos con * son obligatorios.</li>
                     <li>La matrícula no puede estar registrada.</li>
                     <li>El número de playera no se repite en la misma rama.</li>
-                    <li>El jugador se guarda con estado activo.</li>
+                    <li>El alumno se guarda con estado activo.</li>
                 </ul>
             </article>
         </aside>
 
         <article class="tarjeta datos">
-            <h4>DATOS DEL JUGADOR</h4>
-            <form id="form-jugador" class="formulario" name="jugador" method="POST" action="$ruta('insertar_jugador')">
+            <h4>DATOS DEL ALUMNO</h4>
+            <form id="form-jugador" class="formulario" name="alumno" method="POST" action="$ruta('insertar_alumno')" enctype="multipart/form-data">
                 $for error in errores:
                     <div class="error">$error</div>
 
@@ -93,7 +93,7 @@ $def with (datos, errores, carreras, posiciones)
                                     <option value="$carrera" selected>$carrera</option>
                                 $else:
                                     <option value="$carrera">$carrera</option>
-                        </select>
+                            </select>
                     </div>
                 </div>
 
@@ -126,10 +126,17 @@ $def with (datos, errores, carreras, posiciones)
                     </div>
                 </div>
 
+                <div class="fila">
+                    <div>
+                        <label for="foto">Foto (opcional)</label>
+                        <input type="file" name="foto" id="foto" accept=".jpg,.jpeg,.png,.webp">
+                    </div>
+                </div>
+
                 <div class="acciones">
                     <small>* Campos obligatorios</small>
-                    <a class="boton boton-blanco" href="$ruta('lista_jugadores')">Cancelar</a>
-                    <button type="submit" class="boton boton-verde">Guardar jugador</button>
+                    <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Cancelar</a>
+                    <button type="submit" class="boton boton-verde">Guardar alumno</button>
                 </div>
             </form>
         </article>

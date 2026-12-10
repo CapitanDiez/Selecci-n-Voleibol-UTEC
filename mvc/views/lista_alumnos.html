@@ -2,15 +2,15 @@ $def with (lista, datos, filtros)
 $ rol = web.config.sesion.get('rol', '')
 
 <section class="encabezado">
-    <h1>PLANTILLA DE JUGADORES</h1>
-    <span class="migas">Inicio › Jugadores</span>
+    <h1>PLANTILLA DE ALUMNOS</h1>
+    <span class="migas">Inicio › Alumnos</span>
 </section>
 <div class="banner"></div>
 
 <section class="contenido">
     <div class="tarjetas">
         <article class="tarjeta dato">
-            <small>Jugadores activos</small>
+            <small>Alumnos activos</small>
             <p><b class="azul">$datos['activos']</b>de $datos['total'] registrados</p>
         </article>
         <article class="tarjeta dato">
@@ -28,7 +28,7 @@ $ rol = web.config.sesion.get('rol', '')
     </div>
 
     <article class="tarjeta">
-        <form class="filtros" method="GET" action="$ruta('lista_jugadores')">
+        <form class="filtros" method="GET" action="$ruta('lista_alumnos')">
             <input type="hidden" name="rama" value="$filtros.rama">
             <input type="hidden" name="estado" value="$filtros.estado">
             <input type="search" name="buscar" value="$filtros.buscar" placeholder="Buscar por nombre o matrícula">
@@ -36,27 +36,27 @@ $ rol = web.config.sesion.get('rol', '')
             <div class="grupo">
                 $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
                     $if filtros.rama == valor:
-                        <a class="sel" href="$ruta('lista_jugadores')?rama=$valor&estado=$filtros.estado">$texto</a>
+                        <a class="sel" href="$ruta('lista_alumnos')?rama=$valor&estado=$filtros.estado">$texto</a>
                     $else:
-                        <a href="$ruta('lista_jugadores')?rama=$valor&estado=$filtros.estado">$texto</a>
+                        <a href="$ruta('lista_alumnos')?rama=$valor&estado=$filtros.estado">$texto</a>
             </div>
 
             <div class="grupo">
                 $for valor, texto in [('todos', 'Todos'), ('activos', 'Activos'), ('posible_baja', 'Posible baja'), ('baja', 'Baja')]:
                     $if filtros.estado == valor:
-                        <a class="sel" href="$ruta('lista_jugadores')?rama=$filtros.rama&estado=$valor">$texto</a>
+                        <a class="sel" href="$ruta('lista_alumnos')?rama=$filtros.rama&estado=$valor">$texto</a>
                     $else:
-                        <a href="$ruta('lista_jugadores')?rama=$filtros.rama&estado=$valor">$texto</a>
+                        <a href="$ruta('lista_alumnos')?rama=$filtros.rama&estado=$valor">$texto</a>
             </div>
 
             $if rol in ['entrenador', 'capitan']:
-                <a class="boton boton-verde" href="$ruta('insertar_jugador')">+ Agregar jugador</a>
+                <a class="boton boton-verde" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
         </form>
 
         <table class="tabla">
             <thead>
                 <tr>
-                    <th>JUGADOR</th>
+                    <th>ALUMNO</th>
                     <th>CARRERA</th>
                     <th>CUATRI.</th>
                     <th>POSICIÓN</th>
@@ -68,46 +68,52 @@ $ rol = web.config.sesion.get('rol', '')
                 </tr>
             </thead>
             <tbody>
-                $for jugador in lista:
+                $for alumno in lista:
                     <tr>
                         <td>
                             <div class="jugador">
-                                <img src="/static/fotos/$jugador['foto']" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $jugador['nombre']">
-                                <div><b>$jugador['nombre']</b><small>$jugador['matricula']</small></div>
+                                <img src="/static/fotos/$alumno['foto']" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $alumno['nombre']">
+                                <div><b>$alumno['nombre']</b><small>$alumno['matricula']</small></div>
                             </div>
                         </td>
-                        <td>$jugador['carrera']</td>
-                        <td>$jugador['cuatrimestre']°</td>
-                        <td>$jugador['posicion'].capitalize()</td>
-                        <td class="numero">#$jugador['numero_playera']</td>
+                        <td>$alumno['carrera']</td>
+                        <td>$alumno['cuatrimestre']°</td>
+                        <td>$alumno['posicion'].capitalize()</td>
+                        <td class="numero">#$alumno['numero_playera']</td>
                         <td>
-                            $if jugador['cumple_asistencia']:
-                                <span class="barra-asist"><span style="width: $jugador['porcentaje']%;"></span></span>
+                            $if alumno['cumple_asistencia']:
+                                <span class="barra-asist"><span data-porcentaje="$alumno['porcentaje']"></span></span>
                             $else:
-                                <span class="barra-asist"><span class="baja" style="width: $jugador['porcentaje']%;"></span></span>
-                            <b>$jugador['porcentaje']%</b>
+                                <span class="barra-asist"><span class="baja" data-porcentaje="$alumno['porcentaje']"></span></span>
+                            <b>$alumno['porcentaje']%</b>
                         </td>
                         <td>
-                            $if jugador['situacion'] == 'activo':
+                            $if alumno['situacion'] == 'activo':
                                 <span class="etiqueta et-activo">Activo</span>
-                            $elif jugador['situacion'] == 'posible baja':
+                            $elif alumno['situacion'] == 'posible baja':
                                 <span class="etiqueta et-posible">Posible baja</span>
                             $else:
                                 <span class="etiqueta et-baja">Baja</span>
                         </td>
                         $if rol == 'entrenador':
                             <td class="acciones-fila">
-                                <a class="accion" href="$ruta('editar_jugador', jugador['id_hash'])">Editar</a>
-                                $if jugador['estado'] == 'activo':
-                                    <a class="accion texto-rojo" href="$ruta('cambiar_estado_jugador', jugador['id_hash'])">Dar de baja</a>
+                                <a class="accion" href="$ruta('editar_alumno', alumno['id_hash'])">Editar</a>
+                                $if alumno['estado'] == 'activo':
+                                    <a class="accion texto-rojo" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Dar de baja</a>
                                 $else:
-                                    <a class="accion texto-verde" href="$ruta('cambiar_estado_jugador', jugador['id_hash'])">Reactivar</a>
+                                    <a class="accion texto-verde" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Reactivar</a>
                             </td>
                     </tr>
             </tbody>
         </table>
 
         $if lista == []:
-            <p class="vacio">No hay jugadores con estos filtros.</p>
+            <p class="vacio">No hay alumnos con estos filtros.</p>
     </article>
 </section>
+
+<script>
+    document.querySelectorAll('.barra-asist span[data-porcentaje]').forEach(function (barra) {
+        barra.style.width = barra.getAttribute('data-porcentaje') + '%';
+    });
+</script>

@@ -28,3 +28,4 @@ class CerrarSesion:
 
         # 3. Muestra el login
         return render_login.login("Sesión cerrada correctamente", "aviso")  # type: ignore
+    

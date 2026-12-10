@@ -7,13 +7,10 @@ import hashlib
 import hmac
 import logging
 
-# Lee las variables de entorno
 load_dotenv()
 
-# Configura el sistema de logging
 logger = logging.getLogger(__name__)
 
-# Clave para firmar los id en la URL (RTT05). Nota: no es la mejor opción tenerla aquí
 CLAVE_SECRETA = b"voleibol_utec"
 
 DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
@@ -61,10 +58,8 @@ class ModelBase:
             return None
 
 
-# ===== Funciones de fechas =====
-
 def hoy() -> date:
-    """Fecha de hoy en la hora de México (Codespaces trabaja en UTC)."""
+    """Fecha de hoy en la hora de México."""
     try:
         return datetime.now(ZoneInfo("America/Mexico_City")).date()
     except Exception:

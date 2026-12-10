@@ -5,22 +5,22 @@ $ primer_ap_val = datos.get('primer_apellido') if 'primer_apellido' in datos els
 $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos else (partes[-1] if len(partes) > 2 else '')
 
 <section class="encabezado">
-    <h1>EDITAR JUGADOR</h1>
-    <span class="migas">Inicio › Jugadores › Editar jugador</span>
+    <h1>EDITAR ALUMNO</h1>
+    <span class="migas">Inicio › Alumnos › Editar alumno</span>
 </section>
 <div class="banner"></div>
 
 <section class="contenido">
     $if datos == {}:
         <article class="tarjeta mensaje">
-            <h2>Jugador no encontrado</h2>
-            <a class="boton boton-blanco" href="$ruta('lista_jugadores')">Regresar a la lista</a>
+            <h2>Alumno no encontrado</h2>
+            <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Regresar a la lista</a>
         </article>
     $else:
         <div class="columnas">
             <aside>
                 <article class="tarjeta previa">
-                    <img id="previa-foto" class="foto-previa" src="/static/fotos/$(datos.get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto del jugador">
+                    <img id="previa-foto" class="foto-previa" src="/static/fotos/$(datos.get('foto') or 'default.png')" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto del alumno">
                     <h3 id="previa-nombre">$datos.get('nombre', '')</h3>
                     <p>Vista previa</p>
                     <div class="previa-datos">
@@ -38,7 +38,7 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                     <h4>Reglas de edición</h4>
                     <ul>
                         <li>Todos los campos con * son obligatorios.</li>
-                        <li>La matrícula no puede ser de otro jugador.</li>
+                        <li>La matrícula no puede ser de otro alumno.</li>
                         <li>El número de playera no se repite en la misma rama.</li>
                         <li>El estado se cambia con «Dar de baja» o «Reactivar».</li>
                         <li>Foto opcional: si no eliges una, se queda la actual.</li>
@@ -47,8 +47,8 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
             </aside>
 
             <article class="tarjeta datos">
-                <h4>DATOS DEL JUGADOR</h4>
-                <form id="form-jugador" class="formulario" name="jugador" method="POST" action="$ruta('editar_jugador', id_hash)" enctype="multipart/form-data">
+                <h4>DATOS DEL ALUMNO</h4>
+                <form id="form-jugador" class="formulario" name="alumno" method="POST" action="$ruta('editar_alumno', id_hash)" enctype="multipart/form-data">
                     $for error in errores:
                         <div class="error">$error</div>
 
@@ -149,7 +149,7 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
 
                     <div class="acciones">
                         <small>* Campos obligatorios</small>
-                        <a class="boton boton-blanco" href="$ruta('lista_jugadores')?rama=$datos.get('rama', 'femenil')">Cancelar</a>
+                        <a class="boton boton-blanco" href="$ruta('lista_alumnos')?rama=$datos.get('rama', 'femenil')">Cancelar</a>
                         <button type="submit" class="boton boton-verde">Guardar cambios</button>
                     </div>
                 </form>

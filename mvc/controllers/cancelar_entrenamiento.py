@@ -35,3 +35,4 @@ class CancelarEntrenamiento:
             logger.error("ERROR 513: %s", error)
             print(f"ERROR 513: {str(error)}")
             return mostrarEntrenamientos("todas", "", ["Ocurrió un error, intente de nuevo."], {})
+        

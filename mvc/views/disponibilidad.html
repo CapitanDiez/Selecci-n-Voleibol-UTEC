@@ -23,19 +23,19 @@ $def with (vista)
                 <p><b>$vista['partido']['fecha']</b> · Rama $vista['partido']['rama']</p>
                 <p class="gris">Cambios permitidos hasta el $vista['partido']['limite'].</p>
                 <table class="tabla">
-                    <thead><tr><th>JUGADOR</th><th>NÚM.</th><th>¿PUEDE ASISTIR?</th></tr></thead>
+                    <thead><tr><th>ALUMNO</th><th>NÚM.</th><th>¿PUEDE ASISTIR?</th></tr></thead>
                     <tbody>
-                        $for j in vista['jugadores']:
+                        $for a in vista['alumnos']:
                             <tr>
-                                <td><b>$j['nombre']</b></td>
-                                <td class="numero">#$j['numero']</td>
+                                <td><b>$a['nombre']</b></td>
+                                <td class="numero">#$a['numero']</td>
                                 <td>
                                     <div class="marcas">
                                         $for valor, texto in [('si', 'Puede'), ('no', 'No puede')]:
-                                            $if j['valor'] == valor:
-                                                <label class="marca $valor"><input type="radio" name="puede_$j['id']" value="$valor" checked><span>$texto</span></label>
+                                            $if a['valor'] == valor:
+                                                <label class="marca $valor"><input type="radio" name="puede_$a['id']" value="$valor" checked><span>$texto</span></label>
                                             $else:
-                                                <label class="marca $valor"><input type="radio" name="puede_$j['id']" value="$valor"><span>$texto</span></label>
+                                                <label class="marca $valor"><input type="radio" name="puede_$a['id']" value="$valor"><span>$texto</span></label>
                                     </div>
                                 </td>
                             </tr>

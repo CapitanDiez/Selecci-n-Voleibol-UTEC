@@ -55,24 +55,24 @@ $def with (vista)
                             <a href="$ruta('convocatoria', vista['id_hash'])?rama=$valor">$texto</a>
                 </div>
                 <table class="tabla">
-                    <thead><tr><th></th><th>JUGADOR</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
+                    <thead><tr><th></th><th>ALUMNO</th><th>POSICIÓN</th><th>NÚM.</th></tr></thead>
                     <tbody>
-                        $for j in vista['jugadores']:
+                        $for a in vista['alumnos']:
                             <tr>
                                 <td>
-                                    $if j['marcado']:
-                                        <input type="checkbox" class="convocado" name="jugadores" value="$j['id']" checked>
+                                    $if a['marcado']:
+                                        <input type="checkbox" class="convocado" name="alumnos" value="$a['id']" checked>
                                     $else:
-                                        <input type="checkbox" class="convocado" name="jugadores" value="$j['id']">
+                                        <input type="checkbox" class="convocado" name="alumnos" value="$a['id']">
                                 </td>
-                                <td><b>$j['nombre']</b></td>
-                                <td>$j['posicion']</td>
-                                <td class="numero">#$j['numero']</td>
+                                <td><b>$a['nombre']</b></td>
+                                <td>$a['posicion']</td>
+                                <td class="numero">#$a['numero']</td>
                             </tr>
                     </tbody>
                 </table>
                 <div class="acciones">
-                    <small>Máximo $vista['maximo'] jugadores activos de la misma rama.</small>
+                    <small>Máximo $vista['maximo'] alumnos activos de la misma rama.</small>
                     <a class="boton boton-blanco" href="$ruta('partidos')?rama=$vista['rama']">Regresar</a>
                     <button type="submit" class="boton boton-verde">Guardar convocatoria</button>
                 </div>

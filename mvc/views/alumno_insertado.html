@@ -1,0 +1,21 @@
+$def with (alumno)
+
+<section class="encabezado">
+    <h1>AGREGAR ALUMNO</h1>
+    <span class="migas">Inicio › Alumnos › Agregar alumno</span>
+</section>
+<div class="banner"></div>
+
+<section class="contenido">
+    <article class="tarjeta mensaje">
+        <h2 class="texto-verde">Alumno insertado correctamente</h2>
+        <div class="jugador">
+            <img src="/static/fotos/$alumno[0]['foto']" alt="Foto de $alumno[0]['nombre']">
+            <div><b>$alumno[0]['nombre']</b><small>Matrícula $alumno[0]['matricula']</small></div>
+        </div>
+        <p>Rama $alumno[0]['rama'] · Playera #$alumno[0]['numero_playera'] · <span class="etiqueta et-activo">Activo</span></p>
+        <br>
+        <a class="boton boton-verde" href="$ruta('insertar_alumno')">Agregar otro alumno</a>
+        <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Regresar a la lista</a>
+    </article>
+</section>

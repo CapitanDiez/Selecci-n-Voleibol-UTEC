@@ -48,9 +48,9 @@ $ rol = web.config.sesion.get('rol', '')
                             <span class="etiqueta et-activo">$c['estado']</span>
                         </div>
                         <div class="fila-texto"><span>Convocatoria rama $rama</span><b class="verde">$c['convocados'] / $c['maximo']</b></div>
-                        <span class="barra-asist larga"><span style="width: $c['porcentaje']%;"></span></span>
+                        <span class="barra-asist larga"><span data-porcentaje="$c['porcentaje']"></span></span>
                         <div class="fila-texto">
-                            <small class="gris">Máximo 12 jugadores activos de la misma rama · $c['ganados'] ganados, $c['perdidos'] perdidos</small>
+                            <small class="gris">Máximo 12 alumnos activos de la misma rama · $c['ganados'] ganados, $c['perdidos'] perdidos</small>
                             $if rol == 'entrenador':
                                 <a class="boton boton-blanco chico" href="$ruta('editar_competencia', c['id_hash'])">Editar fechas</a>
                                 <a class="boton boton-blanco chico" href="$ruta('convocatoria', c['id_hash'])?rama=$rama">Editar convocatoria</a>
@@ -97,13 +97,13 @@ $ rol = web.config.sesion.get('rol', '')
                 <div class="competencia-cuerpo columna">
                     <b>$d['partido']</b>
                     <div class="fila-texto"><span class="gris">Confirmados</span><b class="verde">$d['confirmados'] de $d['total']</b></div>
-                    <span class="barra-asist larga"><span style="width: $d['porcentaje']%;"></span></span>
-                    $for j in d['jugadores']:
+                    <span class="barra-asist larga"><span data-porcentaje="$d['porcentaje']"></span></span>
+                    $for a in d['alumnos']:
                         <div class="fila-texto">
-                            <span>$j['nombre']</span>
-                            $if j['respuesta'] == 'Puede':
+                            <span>$a['nombre']</span>
+                            $if a['respuesta'] == 'Puede':
                                 <span class="verde">Puede</span>
-                            $elif j['respuesta'] == 'No puede':
+                            $elif a['respuesta'] == 'No puede':
                                 <span class="texto-rojo">No puede</span>
                             $else:
                                 <span class="gris">Sin respuesta</span>
@@ -118,3 +118,9 @@ $ rol = web.config.sesion.get('rol', '')
         </article>
     </div>
 </section>
+
+<script>
+    document.querySelectorAll('.barra-asist span[data-porcentaje]').forEach(function (barra) {
+        barra.style.width = barra.getAttribute('data-porcentaje') + '%';
+    });
+</script>

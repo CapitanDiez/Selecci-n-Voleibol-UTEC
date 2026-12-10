@@ -3,7 +3,6 @@ from datetime import date, timedelta
 import logging
 from mvc.models.model_base import ModelBase
 
-# Configura el sistema de logging
 logger = logging.getLogger(__name__)
 
 MAXIMO_CONVOCADOS = 12
@@ -12,11 +11,8 @@ MAXIMO_CONVOCADOS = 12
 class ModelPartidos(ModelBase):
     """Partidos (RF-07), competencias (RF-08), disponibilidad (RF-16) y convocatorias (RF-17)."""
 
-    # ===== Competencias =====
-
     def obtenerCompetencias(self) -> list[dict[str, Any]]:
         try:
-            # SELECT * FROM competencias ORDER BY fecha_inicio;
             response = self.supabase.table("competencias").select("*").order("fecha_inicio").execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -29,7 +25,6 @@ class ModelPartidos(ModelBase):
             id = self.validarHash(id_hash)
             if id is None:
                 return []
-            # SELECT * FROM competencias WHERE id = ?;
             response = self.supabase.table("competencias").select("*").eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -38,10 +33,8 @@ class ModelPartidos(ModelBase):
             return []
 
     def insertarCompetencia(self, nombre: str, tipo: str, fecha_inicio: str, fecha_fin: str) -> list[dict[str, Any]]:
-        """RF-08: registra una liga o un torneo."""
         try:
             datos = {"nombre": nombre, "tipo": tipo, "fecha_inicio": fecha_inicio, "fecha_fin": fecha_fin}
-            # INSERT INTO competencias(...) VALUES(...);
             response = self.supabase.table("competencias").insert(datos).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -50,10 +43,8 @@ class ModelPartidos(ModelBase):
             return []
 
     def actualizarFechas(self, competencia_id: int, fecha_inicio: str, fecha_fin: str) -> list[dict[str, Any]]:
-        """Cambia las fechas de una competencia (por ejemplo, si se mueve el regional)."""
         try:
             datos = {"fecha_inicio": fecha_inicio, "fecha_fin": fecha_fin}
-            # UPDATE competencias SET fecha_inicio = ?, fecha_fin = ? WHERE id = ?;
             response = self.supabase.table("competencias").update(datos).eq("id", competencia_id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -61,11 +52,8 @@ class ModelPartidos(ModelBase):
             print(f"ERROR 711: {str(error)}")
             return []
 
-    # ===== Partidos =====
-
     def obtenerPartidos(self) -> list[dict[str, Any]]:
         try:
-            # SELECT * FROM partidos ORDER BY fecha DESC;
             response = self.supabase.table("partidos").select("*").order("fecha", desc=True).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -78,7 +66,6 @@ class ModelPartidos(ModelBase):
             id = self.validarHash(id_hash)
             if id is None:
                 return []
-            # SELECT * FROM partidos WHERE id = ?;
             response = self.supabase.table("partidos").select("*").eq("id", id).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -87,9 +74,7 @@ class ModelPartidos(ModelBase):
             return []
 
     def insertarPartido(self, datos: dict[str, Any]) -> list[dict[str, Any]]:
-        """RF-07: guarda rival, fecha, sets y resultado."""
         try:
-            # INSERT INTO partidos(...) VALUES(...);
             response = self.supabase.table("partidos").insert(datos).execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -97,11 +82,8 @@ class ModelPartidos(ModelBase):
             print(f"ERROR 706: {str(error)}")
             return []
 
-    # ===== Disponibilidad (RF-16) =====
-
     def obtenerDisponibilidad(self) -> list[dict[str, Any]]:
         try:
-            # SELECT * FROM disponibilidad;
             response = self.supabase.table("disponibilidad").select("*").execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -110,12 +92,9 @@ class ModelPartidos(ModelBase):
             return []
 
     def guardarDisponibilidad(self, partido_id: int, registros: list[dict[str, Any]]) -> bool:
-        """Reemplaza la disponibilidad de un partido por la nueva."""
         try:
-            # DELETE FROM disponibilidad WHERE partido_id = ?;
             self.supabase.table("disponibilidad").delete().eq("partido_id", partido_id).execute()
             if registros != []:
-                # INSERT INTO disponibilidad(partido_id, jugador_id, puede_asistir) VALUES (...);
                 self.supabase.table("disponibilidad").insert(registros).execute()
             return True
         except Exception as error:
@@ -123,11 +102,8 @@ class ModelPartidos(ModelBase):
             print(f"ERROR 708: {str(error)}")
             return False
 
-    # ===== Convocatorias (RF-17) =====
-
     def obtenerConvocatorias(self) -> list[dict[str, Any]]:
         try:
-            # SELECT * FROM convocatorias;
             response = self.supabase.table("convocatorias").select("*").execute()
             return cast(list[dict[str, Any]], response.data or [])
         except Exception as error:
@@ -136,16 +112,14 @@ class ModelPartidos(ModelBase):
             return []
 
     def guardarConvocatoria(self, competencia_id: int, quitar: list[int], agregar: list[int]) -> bool:
-        """Quita a los jugadores de la rama que ya estaban y guarda la nueva convocatoria."""
+        """Quita a los alumnos de la rama que ya estaban y guarda la nueva convocatoria."""
         try:
-            for jugador_id in quitar:
-                # DELETE FROM convocatorias WHERE competencia_id = ? AND jugador_id = ?;
-                self.supabase.table("convocatorias").delete().eq("competencia_id", competencia_id).eq("jugador_id", jugador_id).execute()
+            for alumno_id in quitar:
+                self.supabase.table("convocatorias").delete().eq("competencia_id", competencia_id).eq("jugador_id", alumno_id).execute()
             registros = []
-            for jugador_id in agregar:
-                registros.append({"competencia_id": competencia_id, "jugador_id": jugador_id})
+            for alumno_id in agregar:
+                registros.append({"competencia_id": competencia_id, "jugador_id": alumno_id})
             if registros != []:
-                # INSERT INTO convocatorias(competencia_id, jugador_id) VALUES (...);
                 self.supabase.table("convocatorias").insert(registros).execute()
             return True
         except Exception as error:
@@ -155,10 +129,6 @@ class ModelPartidos(ModelBase):
 
 
 def calcularResultado(sets: str) -> tuple[str | None, str]:
-    """
-    RF-07: recibe '25-19, 25-22, 25-18' y regresa ('ganado' | 'perdido', mensaje de error).
-    Gana quien gane más sets. Si el texto está vacío, el partido queda programado (None).
-    """
     texto = sets.strip()
     if texto == "":
         return None, ""
@@ -184,7 +154,6 @@ def calcularResultado(sets: str) -> tuple[str | None, str]:
 
 
 def limiteDisponibilidad(fecha_partido: date) -> date:
-    """RF-16: los cambios se permiten hasta el sábado anterior al partido."""
     dias = (fecha_partido.weekday() - 5) % 7
     if dias == 0:
         dias = 7

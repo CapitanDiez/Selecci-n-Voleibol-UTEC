@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 render_login = web.template.render("mvc/views")
 render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
-# RF-20: solo el entrenador programa entrenamientos
 ROLES = ["entrenador"]
 
 
@@ -35,10 +34,8 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
         domingo = lunes + timedelta(days=6)
         sabado = lunes + timedelta(days=DIA_EXTRA)
 
-        # RF-15: crea los entrenamientos fijos de la semana si todavía no existen
         model_entrenamientos.generarSemana(lunes)
 
-        # Tarjetas del horario fijo semanal (lunes a viernes)
         for dia in range(5):
             texto = "Sin entrenamiento"
             for clase in HORARIO_FIJO:
@@ -56,7 +53,6 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
             con_asistencia.append(asistencia["entrenamiento_id"])
 
         for e in entrenamientos:
-            # RF-09: filtro por rama
             if rama != "todas" and e["rama"] != rama:
                 continue
             fecha = aFecha(e["fecha"])
@@ -78,7 +74,6 @@ def mostrarEntrenamientos(rama: str, mensaje: str, errores: list[str], datos: di
                 "estado": estado,
                 "rama_valor": e["rama"],
                 "id_hash": model_entrenamientos.generarHash(e["id"]),
-                # Fijos y extras se pueden cancelar mientras no tengan pase de lista
                 "se_puede_cancelar": estado in ["Programado", "Hoy", "Sin pase de lista"],
             }
             filas.append(fila)
@@ -137,7 +132,6 @@ class Entrenamientos:
 
             model_entrenamientos = ModelEntrenamientos()
 
-            # RF-04: no se puede empalmar con otro entrenamiento de la misma rama
             if errores == []:
                 for rama in ramas:
                     if model_entrenamientos.hayEmpalme(datos["fecha"], datos["hora_inicio"], datos["hora_fin"], rama):
@@ -154,3 +148,4 @@ class Entrenamientos:
             logger.error("ERROR 512: %s", error)
             print(f"ERROR 512: {str(error)}")
             return mostrarEntrenamientos("todas", "", ["Ocurrió un error, intente de nuevo."], datos)
+        
