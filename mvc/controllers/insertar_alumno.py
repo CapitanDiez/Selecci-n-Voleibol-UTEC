@@ -13,19 +13,20 @@ render = web.template.render("mvc/views", base="template", globals={"web": web, 
 DOMINIO_CORREO = "@utectulancingo.edu.mx"
 
 CARRERAS: list[str] = [
-    "TI e Innovación Digital",
-    "Mecatrónica",
+    "Ambiental y sustentabilidad",
     "Contaduría",
-    "Energías Renovables",
-    "Enfermería",
-    "Médico Cirujano Partero",
-    "Ingeniería Industrial",
-    "Terapia Física",
-    "Diseño Digital",
-    "Mercadotecnia",
-    "Nanotecnología",
     "Criminalística y Ciencias Forenses",
-    "Salud Reproductiva y Partería",
+    "Diseño Digital",
+    "Negocios y Mercadotecnia",
+    "Enfermería",
+    "Energía y Desarrollo Sostenible",
+    "Mecatrónica",
+    "Industrial",
+    "Nanotecnología",
+    "Médico Cirujano",
+    "Partería y Salud Reproductiva",
+    "Tecnologías de la Información",
+    "Terapia Física",
 ]
 
 POSICIONES: list[tuple[str, str]] = [
@@ -58,6 +59,7 @@ OBLIGATORIOS: list[str] = [
     "carrera",
     "turno",
     "periodo",
+    "anio",
 ]
 
 ROLES = ["coordinacion"]
@@ -90,6 +92,8 @@ def validarAlumno(datos: dict[str, Any], model_alumnos: ModelAlumnos, obligatori
         errores.append("Selecciona un turno válido.")
     if "periodo" in obligatorios and datos.get("periodo", "") != "" and datos["periodo"] not in PERIODOS:
         errores.append("Selecciona un periodo válido.")
+    if "anio" in obligatorios and datos.get("anio", "") != "" and (not datos["anio"].isdigit() or len(datos["anio"]) != 4):
+        errores.append("El año debe tener exactamente 4 dígitos (ej. 2026).")
 
     if "rama" in obligatorios and datos.get("rama", "") != "" and datos["rama"] not in ["femenil", "varonil"]:
         errores.append("Selecciona una rama válida.")
@@ -149,6 +153,7 @@ class InsertarAlumno:
                 datos["telefono"] = None
             datos["edad"] = int(datos["edad"])
             datos["cuatrimestre"] = int(datos["cuatrimestre"])
+            datos["anio"] = int(datos["anio"])
 
             registro = dict(datos)
             registro["nombre"] = f"{datos['nombre']} {datos['primer_apellido']} {datos['segundo_apellido']}".strip()

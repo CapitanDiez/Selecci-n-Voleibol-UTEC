@@ -1,5 +1,7 @@
+$def with ()
 $ sesion = web.config.sesion
 $ rol = sesion.get('rol', '')
+$ nombre = sesion.get('nombre', 'Usuario')
 
 <section class="encabezado">
     <h1>BIENVENIDO</h1>
@@ -9,13 +11,29 @@ $ rol = sesion.get('rol', '')
 
 <section class="contenido">
     <article class="tarjeta mensaje">
-        <h2>Hola, $sesion.get('nombre', '')</h2>
+        <h2>Hola, $nombre</h2>
         <p>Entraste como <b>$rol</b>. Desde el menú de la izquierda puedes ir a las secciones de tu rol.</p>
-        <br>
-        <a class="boton boton-verde" href="$ruta('lista_alumnos')">Ver lista de alumnos</a>
+
         $if rol == 'coordinacion':
-            <a class="boton boton-verde" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
-            <a class="boton boton-azul" href="$ruta('insertar_profesor')">+ Profesor</a>
-        <a class="boton boton-blanco js-confirmar-cierre" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 22px; width: 100%;">
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('lista_alumnos')">Ver lista de alumnos</a>
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
+                <a class="boton boton-azul" style="text-align: center; justify-content: center;" href="$ruta('insertar_profesor')">+ Agregar profesor</a>
+                <a class="boton boton-blanco js-confirmar-cierre" style="text-align: center; justify-content: center;" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+            </div>
+        $elif rol == 'entrenador' or rol == 'profesor':
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 22px; width: 100%;">
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('lista_alumnos')">Ver alumnos</a>
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('pase_lista')">Pase de lista</a>
+                <a class="boton boton-azul" style="text-align: center; justify-content: center;" href="$ruta('entrenamientos')">Entrenamientos</a>
+                <a class="boton boton-blanco js-confirmar-cierre" style="text-align: center; justify-content: center;" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+            </div>
+        $elif rol == 'capitan':
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 22px; width: 100%;">
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('lista_alumnos')">Ver alumnos</a>
+                <a class="boton boton-verde" style="text-align: center; justify-content: center;" href="$ruta('pase_lista')">Pase de lista</a>
+                <a class="boton boton-azul" style="text-align: center; justify-content: center;" href="$ruta('partidos')">Partidos y torneos</a>
+                <a class="boton boton-blanco js-confirmar-cierre" style="text-align: center; justify-content: center;" href="$ruta('cerrar_sesion')">Cerrar sesión</a>
+            </div>
     </article>
 </section>

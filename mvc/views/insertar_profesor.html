@@ -1,11 +1,11 @@
-$def with (datos, errores, dominio)
+$def with (datos, errores, dominio, talleres)
 $ mat = datos.get('matricula', '')
 $ correo_ini = (mat + dominio) if mat else ''
 $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apellido', '') + ' ' + datos.get('segundo_apellido', '')).strip()
 
 <section class="encabezado">
     <h1>AGREGAR PROFESOR</h1>
-    <span class="migas">Inicio › Alumnos › Agregar profesor</span>
+    <span class="migas">Inicio › Profesores › Agregar profesor</span>
 </section>
 <div class="banner"></div>
 
@@ -15,10 +15,11 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
             <article class="tarjeta previa">
                 <img id="previa-foto" class="foto-previa" src="/static/fotos/default.png" alt="Foto del profesor">
                 <h3 id="previa-nombre">$(nombre_completo_ini.upper() if nombre_completo_ini else 'NUEVO PROFESOR')</h3>
-                <p>Vista previa</p>
+                <p id="previa-taller">$(datos.get('taller') if datos.get('taller') else 'Sin taller asignado')</p>
                 <div class="previa-datos">
                     <div><b id="previa-matricula">$(mat if mat else '———')</b><small>MATRÍCULA</small></div>
                     <div><b id="previa-edad">$(datos.get('edad') + ' años' if datos.get('edad') else '—')</b><small>EDAD</small></div>
+                    <div><b id="previa-rol">PROFESOR</b><small>ROL</small></div>
                     <div><b class="texto-verde">ACTIVO</b><small>ESTADO</small></div>
                 </div>
             </article>
@@ -27,8 +28,9 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                 <h4>Reglas de registro</h4>
                 <ul>
                     <li>Todos los campos con * son obligatorios.</li>
-                    <li>El correo se genera con <b>matrícula$dominio</b> y valida que no exista previamente.</li>
-                    <li>La contraseña inicial es su <b>matrícula</b>.</li>
+                    <li>El rol queda asignado como <b>Profesor</b>.</li>
+                    <li>El correo se genera automáticamente con la matrícula.</li>
+                    <li>La contraseña se asigna automáticamente con la matrícula.</li>
                 </ul>
             </article>
         </aside>
@@ -69,21 +71,40 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                     </div>
                 </div>
 
+                <div class="fila dos">
+                    <div>
+                        <label for="taller">Taller *</label>
+                        <select name="taller" id="taller" required>
+                            <option value="">Selecciona un taller</option>
+                            $for taller in talleres:
+                                $if taller == datos.get('taller', ''):
+                                    <option value="$taller" selected>$taller</option>
+                                $else:
+                                    <option value="$taller">$taller</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="rol_visual">Rol *</label>
+                        <input type="text" id="rol_visual" value="Profesor" readonly>
+                        <input type="hidden" name="rol" value="profesor">
+                    </div>
+                </div>
+
                 <h4 class="subtitulo">CREDENCIALES DE ACCESO</h4>
                 <div class="fila dos">
                     <div>
                         <label for="correo_generado">Correo institucional *</label>
-                        <input type="email" name="correo" id="correo_generado" value="$correo_ini" placeholder="matrícula$dominio" readonly required>
+                        <input type="email" name="correo" id="correo_generado" value="$correo_ini" readonly required>
                     </div>
                     <div>
-                        <label for="contrasena_generada">Contraseña inicial *</label>
-                        <input type="text" name="contrasena" id="contrasena_generada" value="$mat" placeholder="Misma matrícula" readonly required>
+                        <label for="contrasena_generada">Contraseña *</label>
+                        <input type="text" name="contrasena" id="contrasena_generada" value="$mat" readonly required>
                     </div>
                 </div>
 
                 <div class="acciones">
                     <small>* Campos obligatorios</small>
-                    <a class="boton boton-blanco" href="$ruta('lista_alumnos')">Cancelar</a>
+                    <a class="boton boton-blanco" href="$ruta('lista_profesores')">Cancelar</a>
                     <button type="submit" class="boton boton-verde">Guardar profesor</button>
                 </div>
             </form>
@@ -98,6 +119,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
         var inputAp2 = document.getElementById('segundo_apellido');
         var inputMat = document.getElementById('matricula');
         var inputEdad = document.getElementById('edad');
+        var selectTaller = document.getElementById('taller');
 
         var inputCorreo = document.getElementById('correo_generado');
         var inputPass = document.getElementById('contrasena_generada');
@@ -105,6 +127,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
         var previaNombre = document.getElementById('previa-nombre');
         var previaMat = document.getElementById('previa-matricula');
         var previaEdad = document.getElementById('previa-edad');
+        var previaTaller = document.getElementById('previa-taller');
         var dominio = '$dominio';
 
         function actualizarNombre() {
@@ -130,14 +153,21 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
             if (previaEdad) previaEdad.textContent = edad ? edad + ' años' : '—';
         }
 
+        function actualizarTaller() {
+            var taller = selectTaller ? selectTaller.value : '';
+            if (previaTaller) previaTaller.textContent = taller || 'Sin taller asignado';
+        }
+
         [inputNombre, inputAp1, inputAp2].forEach(function (el) {
             if (el) el.addEventListener('input', actualizarNombre);
         });
         if (inputMat) inputMat.addEventListener('input', actualizarCredenciales);
         if (inputEdad) inputEdad.addEventListener('input', actualizarEdad);
+        if (selectTaller) selectTaller.addEventListener('change', actualizarTaller);
 
         actualizarNombre();
         actualizarCredenciales();
         actualizarEdad();
+        actualizarTaller();
     })();
 </script>

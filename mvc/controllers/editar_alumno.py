@@ -60,11 +60,11 @@ class EditarAlumno:
         formulario = web.input(foto={})
 
         if rol_actual == "coordinacion":
-            obligatorios = ["nombre", "primer_apellido", "segundo_apellido", "matricula", "correo", "edad", "cuatrimestre", "carrera", "turno", "periodo"]
+            obligatorios = ["nombre", "primer_apellido", "segundo_apellido", "matricula", "correo", "edad", "cuatrimestre", "carrera", "turno", "periodo", "anio"]
             campos = obligatorios + ["telefono"]
         else:
             obligatorios = ["nombre", "primer_apellido", "matricula", "correo", "edad", "cuatrimestre", "carrera", "rama", "posicion", "numero_playera"]
-            campos = obligatorios + ["segundo_apellido", "telefono", "turno", "periodo"]
+            campos = obligatorios + ["segundo_apellido", "telefono", "turno", "periodo", "anio"]
 
         datos: dict[str, Any] = {}
         for campo in campos:
@@ -116,6 +116,8 @@ class EditarAlumno:
                 cambios["turno"] = datos["turno"]
             if datos.get("periodo") and "periodo" in actual:
                 cambios["periodo"] = datos["periodo"]
+            if datos.get("anio") and "anio" in actual:
+                cambios["anio"] = int(datos["anio"])
             if rol_actual == "entrenador":
                 cambios["rama"] = datos["rama"]
                 cambios["posicion"] = datos["posicion"]

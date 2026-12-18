@@ -1,159 +1,66 @@
-import web
 import logging
-from typing import Any
+import unicodedata
+import web
 from mvc.models.auth_users import AuthUsers
 from mvc.models.model_alumnos import ModelAlumnos
-from mvc.models.model_entrenamientos import ModelEntrenamientos
-from mvc.models.model_asistencias import ModelAsistencias, resumenAlumno
-from mvc.models.model_partidos import ModelPartidos
-from mvc.models.model_base import hoy, aFecha, fechaCorta
-from mvc.controllers.historial_asistencias import historialPorAlumno, inicioCuatrimestre
 
 logger = logging.getLogger(__name__)
 
 render_login = web.template.render("mvc/views")
 render = web.template.render("mvc/views", base="template", globals={"web": web, "ruta": web.config.ruta})
 
-ROLES = ["entrenador", "coordinacion"]
+ROLES = ["entrenador", "capitan", "coordinacion"]
+TALLERES = [
+    "Arte Textil",
+    "Artes Visuales",
+    "Baile Moderno",
+    "Basquetbol",
+    "Bordado de Tenangos",
+    "Canto y/o Guitarra",
+    "Danza Folklórica",
+    "Futbol",
+    "Popotillo",
+    "Taekwondo",
+    "Teatro",
+    "Voleibol",
+]
 
 
-def partidosDeRama(rama: str, desde: str, hasta: str) -> list[dict[str, Any]]:
-    """Partidos jugados de una rama en un periodo, con el nombre de su competencia."""
-    model_partidos = ModelPartidos()
-    competencias: dict[int, dict[str, Any]] = {}
-    for c in model_partidos.obtenerCompetencias():
-        competencias[c["id"]] = c
-    lista = []
-    for p in model_partidos.obtenerPartidos():
-        if p["rama"] != rama or p["resultado"] is None:
-            continue
-        if desde != "" and (p["fecha"] < desde or p["fecha"] > hasta):
-            continue
-        competencia = competencias.get(p["competencia_id"]) if p["competencia_id"] else None
-        p["tipo"] = competencia["tipo"] if competencia else "amistoso"
-        p["competencia"] = competencia["nombre"] if competencia else "Amistoso"
-        p["fecha_corta"] = fechaCorta(p["fecha"])
-        lista.append(p)
-    return lista
-
-
-def reporteGeneral(rama: str, desde: str, hasta: str) -> dict[str, Any]:
-    """RF-10: asistencias y resultados de partidos en un rango de fechas."""
-    reporte = historialPorAlumno(rama, desde, hasta)
-    partidos = partidosDeRama(rama, desde, hasta)
-    ganados = 0
-    for p in partidos:
-        if p["resultado"] == "ganado":
-            ganados = ganados + 1
-    reporte["partidos"] = partidos
-    reporte["ganados"] = ganados
-    reporte["perdidos"] = len(partidos) - ganados
-    return reporte
-
-
-def reporteIndividual(alumno: dict[str, Any], desde: str, hasta: str) -> dict[str, Any]:
-    """RF-18: días entrenados, faltas, % de asistencia y partidos disponible o convocado."""
-    fechas: dict[int, str] = {}
-    for e in ModelEntrenamientos().obtenerEntrenamientos(desde, hasta):
-        fechas[e["id"]] = e["fecha"]
-    registros = []
-    for a in ModelAsistencias().obtenerAsistencias():
-        if a["jugador_id"] == alumno["id"] and a["entrenamiento_id"] in fechas:
-            registros.append(a)
-    registros.sort(key=lambda a: fechas[a["entrenamiento_id"]], reverse=True)
-    resumen = resumenAlumno(registros)
-
-    model_partidos = ModelPartidos()
-    convocado_en = []
-    for cv in model_partidos.obtenerConvocatorias():
-        if cv["jugador_id"] == alumno["id"]:
-            convocado_en.append(cv["competencia_id"])
-    disponible_en = []
-    for d in model_partidos.obtenerDisponibilidad():
-        if d["jugador_id"] == alumno["id"] and d["puede_asistir"]:
-            disponible_en.append(d["partido_id"])
-
-    partidos = []
-    for p in partidosDeRama(alumno["rama"], desde, hasta):
-        if p["competencia_id"] in convocado_en:
-            participacion = "Convocado"
-        elif p["id"] in disponible_en:
-            participacion = "Disponible"
-        else:
-            continue
-        partidos.append({"fecha": p["fecha_corta"], "detalle": f"{p['tipo'].capitalize()} · {p['rival']}", "participacion": participacion})
-
-    resumen["partidos"] = partidos
-    return resumen
-
-
-def reporteCoordinacion(rama: str) -> dict[str, Any]:
-    """RF-19: alumnos activos y resultados de liga y torneos de una rama."""
-    alumnos = ModelAlumnos().obtenerActivos(rama)
-    partidos = partidosDeRama(rama, "", "")
-    totales = {"liga": {"ganados": 0, "perdidos": 0}, "torneo": {"ganados": 0, "perdidos": 0}}
-    oficiales = []
-    for p in partidos:
-        if p["tipo"] in totales:
-            totales[p["tipo"]]["ganados" if p["resultado"] == "ganado" else "perdidos"] += 1
-            oficiales.append(p)
-    ganados = totales["liga"]["ganados"] + totales["torneo"]["ganados"]
-    perdidos = totales["liga"]["perdidos"] + totales["torneo"]["perdidos"]
-    return {"alumnos": alumnos, "partidos": oficiales, "totales": totales, "ganados": ganados, "perdidos": perdidos}
+def _norm(txt):
+    s = str(txt or "").strip().lower()
+    s = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in s if not unicodedata.combining(c))
 
 
 class Reportes:
-    """RF-10 (general), RF-18 (individual) y RF-19 (coordinación)."""
-
     def GET(self):
-        auth_users = AuthUsers()
-        if not auth_users.sesionValida():
-            return render_login.login("Inicie sesión para continuar", "error")  # type: ignore
-        if not auth_users.tieneRol(ROLES):
-            return render.sin_permiso()  # type: ignore
+        auth = AuthUsers()
+        if not auth.sesionValida():
+            return render_login.login("Inicie sesión para continuar", "error")
+        if not auth.tieneRol(ROLES):
+            return render.sin_permiso()
 
-        filtros = web.input(tipo="general", rama="femenil", alumno="", ver="",
-                            desde=inicioCuatrimestre(hoy()).isoformat(), hasta=hoy().isoformat())
-        if web.config.sesion.get("rol", "") == "coordinacion":
-            filtros.tipo = "coordinacion"
+        q = web.input(taller="")
+        taller = str(q.taller).strip()
 
-        errores: list[str] = []
-        reporte: dict[str, Any] | None = None
-        model_alumnos = ModelAlumnos()
-        opciones: list[dict[str, Any]] = []
+        modelo = ModelAlumnos()
+        crudos = modelo.obtenerAlumnos(rama="", estado="", buscar="")
 
-        try:
-            for a in model_alumnos.obtenerAlumnos():
-                id_hash = model_alumnos.generarHash(a["id"])
-                opciones.append({"hash": id_hash, "texto": f"{a['nombre']} · #{a['numero_playera']} ({a['rama']})",
-                                 "sel": id_hash == filtros.alumno})
+        alumnos = []
+        for r in crudos:
+            item = dict(r) if isinstance(r, dict) else dict(r.items())
+            if taller and _norm(item.get("taller") or item.get("deporte")) != _norm(taller):
+                continue
+            alumnos.append(item)
 
-            if filtros.ver != "":
-                desde = aFecha(filtros.desde)
-                hasta = aFecha(filtros.hasta)
-                if filtros.tipo != "coordinacion" and (desde is None or hasta is None or desde > hasta):
-                    errores.append("Revisa el periodo: la fecha inicial debe ser antes que la final.")
-                elif filtros.tipo == "general":
-                    reporte = reporteGeneral(filtros.rama, filtros.desde, filtros.hasta)
-                elif filtros.tipo == "individual":
-                    alumno = model_alumnos.buscarAlumno(filtros.alumno)
-                    if alumno == []:
-                        errores.append("Selecciona un alumno.")
-                    else:
-                        reporte = reporteIndividual(alumno[0], filtros.desde, filtros.hasta)
-                        reporte["nombre"] = alumno[0]["nombre"]
-                else:
-                    reporte = reporteCoordinacion(filtros.rama)
-        except Exception as error:
-            logger.error("ERROR 571: %s", error)
-            print(f"ERROR 571: {str(error)}")
-            errores.append("Ocurrió un error al generar el reporte.")
+        activos = sum(1 for a in alumnos if _norm(a.get("estado")) == "activo")
+        bajas = sum(1 for a in alumnos if _norm(a.get("estado")) == "baja")
 
-        periodo = ""
-        desde_f = aFecha(filtros.desde)
-        hasta_f = aFecha(filtros.hasta)
-        if desde_f is not None and hasta_f is not None:
-            periodo = f"del {fechaCorta(desde_f.isoformat())} al {fechaCorta(hasta_f.isoformat())}"
+        resumen = {
+            "total": len(alumnos),
+            "activos": activos,
+            "bajas": bajas,
+        }
 
-        return render.reportes(filtros, opciones, reporte, errores, periodo)  # type: ignore
+        return render.reportes(alumnos, taller, TALLERES, resumen)
     

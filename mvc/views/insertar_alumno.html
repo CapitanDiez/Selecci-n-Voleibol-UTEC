@@ -2,6 +2,7 @@ $def with (datos, errores, carreras, turnos, periodos)
 $ mat = datos.get('matricula', '')
 $ dominio = '@utectulancingo.edu.mx'
 $ correo_ini = (mat + dominio) if mat else datos.get('correo', '')
+$ anio_ini = datos.get('anio', '2026')
 $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apellido', '') + ' ' + datos.get('segundo_apellido', '')).strip()
 
 <section class="encabezado">
@@ -21,6 +22,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                     <div><b id="previa-matricula">$(mat if mat else '———')</b><small>MATRÍCULA</small></div>
                     <div><b id="previa-turno">$(datos.get('turno').upper() if datos.get('turno') else '—')</b><small>TURNO</small></div>
                     <div><b id="previa-periodo">$(datos.get('periodo') if datos.get('periodo') else '—')</b><small>PERIODO</small></div>
+                    <div><b id="previa-anio">$(anio_ini if anio_ini else '—')</b><small>AÑO</small></div>
                     <div><b class="texto-verde">ACTIVO</b><small>ESTADO</small></div>
                 </div>
             </article>
@@ -30,7 +32,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                 <ul>
                     <li>Todos los campos con * son obligatorios.</li>
                     <li>La matrícula no puede estar registrada.</li>
-                    <li>El correo se genera con <b>matrícula$dominio</b>.</li>
+                    <li>El correo se genera automáticamente con la matrícula.</li>
                     <li>El alumno se guarda con estado activo.</li>
                 </ul>
             </article>
@@ -64,7 +66,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                     </div>
                     <div>
                         <label for="correo">Correo institucional *</label>
-                        <input type="email" name="correo" id="correo" value="$correo_ini" placeholder="matrícula$dominio" readonly required>
+                        <input type="email" name="correo" id="correo" value="$correo_ini" readonly required>
                     </div>
                     <div>
                         <label for="telefono">Teléfono</label>
@@ -101,7 +103,7 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                     </div>
                 </div>
 
-                <div class="fila dos">
+                <div class="fila tres">
                     <div>
                         <label for="turno">Turno *</label>
                         <select name="turno" id="turno" required>
@@ -124,6 +126,10 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
                                     <option value="$periodo">$periodo</option>
                         </select>
                     </div>
+                    <div>
+                        <label for="anio">Año *</label>
+                        <input type="text" name="anio" id="anio" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="$anio_ini" placeholder="Ej. 2026" required>
+                    </div>
                 </div>
 
                 <div class="acciones">
@@ -145,11 +151,13 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
         var inputCorreo = document.getElementById('correo');
         var selectTurno = document.getElementById('turno');
         var selectPeriodo = document.getElementById('periodo');
+        var inputAnio = document.getElementById('anio');
 
         var previaNombre = document.getElementById('previa-nombre');
         var previaMat = document.getElementById('previa-matricula');
         var previaTurno = document.getElementById('previa-turno');
         var previaPeriodo = document.getElementById('previa-periodo');
+        var previaAnio = document.getElementById('previa-anio');
         var dominio = '$dominio';
 
         function actualizarPrevia() {
@@ -174,9 +182,15 @@ $ nombre_completo_ini = (datos.get('nombre', '') + ' ' + datos.get('primer_apell
             if (previaPeriodo && selectPeriodo) {
                 previaPeriodo.textContent = selectPeriodo.value || '—';
             }
+            if (inputAnio) {
+                inputAnio.value = inputAnio.value.replace(/\D/g, '').slice(0, 4);
+                if (previaAnio) {
+                    previaAnio.textContent = inputAnio.value || '—';
+                }
+            }
         }
 
-        [inputNombre, inputAp1, inputAp2, inputMat].forEach(function (el) {
+        [inputNombre, inputAp1, inputAp2, inputMat, inputAnio].forEach(function (el) {
             if (el) el.addEventListener('input', actualizarPrevia);
         });
         [selectTurno, selectPeriodo].forEach(function (el) {

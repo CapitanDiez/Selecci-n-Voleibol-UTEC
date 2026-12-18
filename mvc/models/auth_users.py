@@ -12,15 +12,14 @@ logger = logging.getLogger(__name__)
 
 
 class AuthUsers(ModelBase):
-    """Autenticación con Supabase Auth, control de sesiones abiertas, roles y profesores."""
+    """Autenticación, validación de sesión y gestión de profesores en Supabase."""
 
     def __init__(self) -> None:
         super().__init__()
         try:
-            self.supabase: Client = create_client(
-                os.environ.get("SUPABASE_URL", ""),
-                os.environ.get("SUPABASE_KEY", "")
-            )
+            url = os.environ.get("SUPABASE_URL", "")
+            key = os.environ.get("SUPABASE_SERVICE_KEY") or os.environ.get("SUPABASE_KEY", "")
+            self.supabase: Client = create_client(url, key)
         except Exception as error:
             logger.error("ERROR 100: %s", error)
             print(f"ERROR 100: {str(error)}")
@@ -32,143 +31,161 @@ class AuthUsers(ModelBase):
                 return res.session.access_token
             return None
         except Exception as error:
-            logger.error("ERROR 101: %s", error)
-            print(f"ERROR 101: {str(error)}")
+            logger.error("ERROR 110: %s", error)
             return None
 
     def obtenerUsuario(self, email: str) -> list[dict[str, Any]]:
         try:
-            response = self.supabase.table("usuarios").select("*").eq("email", email).eq("activo", True).execute()
-            return cast(list[dict[str, Any]], response.data or [])
-        except Exception as error:
-            logger.error("ERROR 102: %s", error)
-            print(f"ERROR 102: {str(error)}")
-            return []
-
-    def obtenerProfesores(self) -> list[dict[str, Any]]:
-        """Lista todos los usuarios con rol 'entrenador' (profesores)."""
-        try:
-            response = self.supabase.table("usuarios").select("*").eq("rol", "entrenador").order("nombre").execute()
-            return cast(list[dict[str, Any]], response.data or [])
+            res = self.supabase.table("usuarios").select("*").eq("email", email).eq("activo", True).execute()
+            return cast(list[dict[str, Any]], res.data or [])
         except Exception as error:
             logger.error("ERROR 111: %s", error)
-            print(f"ERROR 111: {str(error)}")
             return []
 
-    def buscarProfesor(self, id_hash: str) -> list[dict[str, Any]]:
-        """Busca un profesor por 'id:HASH'."""
-        try:
-            id = self.validarHash(id_hash)
-            if id is None:
-                return []
-            response = self.supabase.table("usuarios").select("*").eq("id", id).eq("rol", "entrenador").execute()
-            return cast(list[dict[str, Any]], response.data or [])
-        except Exception as error:
-            logger.error("ERROR 112: %s", error)
-            print(f"ERROR 112: {str(error)}")
-            return []
-
-    def actualizarProfesor(self, id_hash: str, datos: dict[str, Any]) -> list[dict[str, Any]]:
-        """Actualiza nombre y estado activo de un profesor."""
-        try:
-            id = self.validarHash(id_hash)
-            if id is None:
-                return []
-            response = self.supabase.table("usuarios").update(datos).eq("id", id).eq("rol", "entrenador").execute()
-            return cast(list[dict[str, Any]], response.data or [])
-        except Exception as error:
-            logger.error("ERROR 113: %s", error)
-            print(f"ERROR 113: {str(error)}")
-            return []
-
-    def existeCorreo(self, email: str) -> bool:
-        try:
-            response = self.supabase.table("usuarios").select("id").eq("email", email).execute()
-            return response.data != []
-        except Exception as error:
-            logger.error("ERROR 110: %s", error)
-            print(f"ERROR 110: {str(error)}")
-            return False
-
-    def registrarUsuario(self, nombre: str, email: str, password: str, rol: str = "entrenador") -> tuple[bool, str]:
-        try:
-            if self.existeCorreo(email):
-                return False, f"El correo {email} ya está registrado."
-
-            res = self.supabase.auth.sign_up({"email": email, "password": password})
-            if not res.user:
-                return False, "No se pudo crear la cuenta en autenticación."
-
-            self.supabase.table("usuarios").insert({
-                "nombre": nombre,
-                "email": email,
-                "rol": rol,
-                "activo": True,
-            }).execute()
-            return True, ""
-        except Exception as error:
-            logger.error("ERROR 109: %s", error)
-            print(f"ERROR 109: {str(error)}")
-            return False, f"Error al registrar cuenta: {str(error)}"
-
-    def registrarToken(self, token: str) -> bool:
+    def registrarToken(self, token: str) -> None:
         try:
             self.supabase.table("sesiones_abiertas").insert({"token": token}).execute()
-            return True
         except Exception as error:
-            logger.error("ERROR 103: %s", error)
-            print(f"ERROR 103: {str(error)}")
-            return False
+            logger.error("ERROR 112: %s", error)
 
-    def eliminarToken(self, token: str) -> bool:
+    def cambiarContrasena(self, email: str, actual: str, nueva: str) -> bool:
         try:
-            self.supabase.table("sesiones_abiertas").delete().eq("token", token).execute()
+            res = self.supabase.auth.sign_in_with_password({"email": email, "password": actual})
+            if not res.user:
+                return False
+            self.supabase.auth.admin.update_user_by_id(res.user.id, {"password": nueva})
             return True
         except Exception as error:
-            logger.error("ERROR 104: %s", error)
-            print(f"ERROR 104: {str(error)}")
+            logger.error("ERROR 113: %s", error)
             return False
 
     def sesionValida(self) -> bool:
         try:
             sesion = web.config.sesion
-            token: str = sesion.get("token", "")
+            token = sesion.get("token", "")
             if token == "":
                 return False
-            response = self.supabase.table("sesiones_abiertas").select("token").eq("token", token).execute()
-            return response.data != []
+            res = self.supabase.table("sesiones_abiertas").select("token").eq("token", token).execute()
+            return bool(res.data)
         except Exception as error:
-            logger.error("ERROR 105: %s", error)
-            print(f"ERROR 105: {str(error)}")
+            logger.error("ERROR 101: %s", error)
             return False
 
     def tieneRol(self, roles_permitidos: list[str]) -> bool:
+        rol = web.config.sesion.get("rol", "")
+        return rol in roles_permitidos
+
+    def eliminarToken(self, token: str) -> None:
         try:
-            rol: str = web.config.sesion.get("rol", "")
-            return rol in roles_permitidos
+            self.supabase.table("sesiones_abiertas").delete().eq("token", token).execute()
+        except Exception as error:
+            logger.error("ERROR 102: %s", error)
+
+    def existeCorreo(self, correo: str) -> bool:
+        try:
+            res = self.supabase.table("usuarios").select("id").eq("email", correo).execute()
+            return bool(res.data)
+        except Exception as error:
+            logger.error("ERROR 103: %s", error)
+            return False
+
+    def existeMatriculaProfesor(self, matricula: str, excluir_id: int | None = None) -> bool:
+        try:
+            query = self.supabase.table("usuarios").select("id").eq("matricula", matricula)
+            if excluir_id is not None:
+                query = query.neq("id", excluir_id)
+            res = query.execute()
+            return bool(res.data)
+        except Exception as error:
+            logger.error("ERROR 104: %s", error)
+            return False
+
+    def registrarProfesor(self, datos: dict[str, Any]) -> list[dict[str, Any]]:
+        """Crea el usuario en Supabase Auth y guarda su perfil con rol predeterminado 'profesor'."""
+        try:
+            correo = datos["correo"]
+            contrasena = datos["contrasena"]
+
+            self.supabase.auth.admin.create_user({
+                "email": correo,
+                "password": contrasena,
+                "email_confirm": True,
+            })
+
+            perfil: dict[str, Any] = {
+                "nombre": datos["nombre"],
+                "matricula": datos["matricula"],
+                "email": correo,
+                "telefono": datos.get("telefono"),
+                "edad": datos["edad"],
+                "taller": datos["taller"],
+                "rol": "profesor",
+                "activo": True,
+            }
+
+            res = self.supabase.table("usuarios").insert(perfil).execute()
+            return cast(list[dict[str, Any]], res.data or [])
+        except Exception as error:
+            logger.error("ERROR 105: %s", error)
+            print(f"ERROR 105 al registrar profesor: {str(error)}")
+            return []
+
+    def obtenerProfesores(self, buscar: str = "") -> list[dict[str, Any]]:
+        try:
+            res = self.supabase.table("usuarios").select("*").in_("rol", ["profesor", "entrenador"]).order("nombre").execute()
+            profesores = cast(list[dict[str, Any]], res.data or [])
+            if buscar != "":
+                texto = buscar.lower()
+                profesores = [
+                    p for p in profesores
+                    if texto in str(p.get("nombre", "")).lower()
+                    or texto in str(p.get("matricula", "")).lower()
+                    or texto in str(p.get("taller", "")).lower()
+                ]
+            return profesores
         except Exception as error:
             logger.error("ERROR 106: %s", error)
-            print(f"ERROR 106: {str(error)}")
-            return False
+            return []
 
-    def actualizarNombre(self, email: str, nombre: str) -> bool:
+    def buscarProfesor(self, id_hash: str) -> list[dict[str, Any]]:
         try:
-            response = self.supabase.table("usuarios").update({"nombre": nombre}).eq("email", email).execute()
-            return response.data != []
+            id_prof = self.validarHash(id_hash)
+            if id_prof is None:
+                return []
+            res = self.supabase.table("usuarios").select("*").eq("id", id_prof).execute()
+            return cast(list[dict[str, Any]], res.data or [])
         except Exception as error:
             logger.error("ERROR 107: %s", error)
-            print(f"ERROR 107: {str(error)}")
-            return False
+            return []
 
-    def cambiarContrasena(self, email: str, actual: str, nueva: str) -> bool:
+    def actualizarAuthProfesor(self, correo_anterior: str, nuevo_correo: str, nueva_contrasena: str) -> None:
+        """Sincroniza el correo y la contraseña del profesor en Supabase Auth."""
         try:
-            res = self.supabase.auth.sign_in_with_password({"email": email, "password": actual})
-            if not res.session:
-                return False
-            self.supabase.auth.update_user({"password": nueva})
-            return True
+            lista_usuarios = self.supabase.auth.admin.list_users()
+            for usuario in lista_usuarios:
+                if getattr(usuario, "email", "") == correo_anterior:
+                    atributos: dict[str, Any] = {"email_confirm": True}
+                    if nuevo_correo != "":
+                        atributos["email"] = nuevo_correo
+                    if nueva_contrasena != "":
+                        atributos["password"] = nueva_contrasena
+                    self.supabase.auth.admin.update_user_by_id(usuario.id, atributos)
+                    break
+        except Exception as error:
+            logger.error("ERROR 109: %s", error)
+            print(f"ERROR 109 al actualizar credenciales en Auth: {str(error)}")
+
+    def actualizarProfesor(self, id_hash: str, cambios: dict[str, Any], correo_anterior: str = "", nueva_contrasena: str = "") -> list[dict[str, Any]]:
+        try:
+            id_prof = self.validarHash(id_hash)
+            if id_prof is None:
+                return []
+            res = self.supabase.table("usuarios").update(cambios).eq("id", id_prof).execute()
+            actualizado = cast(list[dict[str, Any]], res.data or [])
+            if actualizado != [] and correo_anterior != "" and nueva_contrasena != "":
+                self.actualizarAuthProfesor(correo_anterior, cambios.get("email", correo_anterior), nueva_contrasena)
+            return actualizado
         except Exception as error:
             logger.error("ERROR 108: %s", error)
-            print(f"ERROR 108: {str(error)}")
-            return False
-        
+            print(f"ERROR 108 al actualizar profesor: {str(error)}")
+            return []

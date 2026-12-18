@@ -28,6 +28,7 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                         <div><b id="previa-matricula">$datos.get('matricula', '')</b><small>MATRÍCULA</small></div>
                         <div><b id="previa-turno">$(datos.get('turno') or '—')</b><small>TURNO</small></div>
                         <div><b id="previa-periodo">$(datos.get('periodo') or '—')</b><small>PERIODO</small></div>
+                        <div><b id="previa-anio">$(datos.get('anio') or '—')</b><small>AÑO</small></div>
                         $if datos.get('estado') == 'baja':
                             <div><b class="texto-rojo">BAJA</b><small>ESTADO</small></div>
                         $else:
@@ -101,7 +102,7 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                         </div>
                     </div>
 
-                    <div class="fila dos">
+                    <div class="fila tres">
                         <div>
                             <label for="turno">Turno *</label>
                             <select name="turno" id="turno" required>
@@ -123,6 +124,10 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                                     $else:
                                         <option value="$periodo">$periodo</option>
                             </select>
+                        </div>
+                        <div>
+                            <label for="anio">Año *</label>
+                            <input type="text" name="anio" id="anio" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" value="$datos.get('anio', '2026')" placeholder="Ej. 2026" required>
                         </div>
                     </div>
 
@@ -177,7 +182,9 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
     (function () {
         var inputMat = document.getElementById('matricula');
         var inputCorreo = document.getElementById('correo');
+        var inputAnio = document.getElementById('anio');
         var previaMat = document.getElementById('previa-matricula');
+        var previaAnio = document.getElementById('previa-anio');
         var dominio = '@utectulancingo.edu.mx';
 
         if (inputMat && inputCorreo) {
@@ -186,6 +193,14 @@ $ segundo_ap_val = datos.get('segundo_apellido') if 'segundo_apellido' in datos 
                 inputCorreo.value = mat ? mat + dominio : '';
                 if (previaMat) {
                     previaMat.textContent = mat || '———';
+                }
+            });
+        }
+        if (inputAnio) {
+            inputAnio.addEventListener('input', function () {
+                inputAnio.value = inputAnio.value.replace(/\D/g, '').slice(0, 4);
+                if (previaAnio) {
+                    previaAnio.textContent = inputAnio.value || '—';
                 }
             });
         }

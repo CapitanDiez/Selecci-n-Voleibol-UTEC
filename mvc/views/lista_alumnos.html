@@ -1,5 +1,6 @@
-$def with (lista, datos, filtros)
-$ rol = web.config.sesion.get('rol', '')
+$def with (alumnos, filtros, resumen, catalogos)
+$ sesion = web.config.sesion
+$ rol = sesion.get('rol', '')
 
 <section class="encabezado">
     <h1>PLANTILLA DE ALUMNOS</h1>
@@ -10,49 +11,92 @@ $ rol = web.config.sesion.get('rol', '')
 <section class="contenido">
     <div class="tarjetas">
         <article class="tarjeta dato">
-            <small>Alumnos activos</small>
-            <p><b class="azul">$datos['activos']</b>de $datos['total'] registrados</p>
+            <small>ALUMNOS ACTIVOS</small>
+            <p><b class="azul">$resumen.get('activos', 0)</b> de $resumen.get('total', 0) registrados</p>
         </article>
+
         <article class="tarjeta dato">
-            <small>Rama $filtros.rama</small>
-            <p><b class="verde">$datos['activos_rama']</b>activos</p>
+            <small>
+                $if rol == 'coordinacion':
+                    TALLERES
+                $elif filtros.get('rama'):
+                    RAMA $filtros.get('rama').upper()
+                $else:
+                    RAMA TODAS
+            </small>
+            <p><b class="verde">$len(alumnos)</b> mostrados</p>
         </article>
+
         <article class="tarjeta dato">
-            <small>Asistencia</small>
-            <p><b class="azul">$datos['promedio']%</b>promedio</p>
+            <small>ASISTENCIA</small>
+            <p><b class="azul">$resumen.get('asistencia', 0)%</b> promedio</p>
         </article>
+
         <article class="tarjeta dato">
-            <small>Posible baja</small>
-            <p><b class="naranja">$datos['posibles_bajas']</b>menos de 80 % de asistencia</p>
+            <small>POSIBLE BAJA</small>
+            <p><b class="naranja">$resumen.get('posible_baja', 0)</b> menos de 80 % de asistencia</p>
         </article>
     </div>
 
     <article class="tarjeta">
-        <form class="filtros" method="GET" action="$ruta('lista_alumnos')">
-            <input type="hidden" name="rama" value="$filtros.rama">
-            <input type="hidden" name="estado" value="$filtros.estado">
-            <input type="search" name="buscar" value="$filtros.buscar" placeholder="Buscar por nombre o matrícula">
-
-            <div class="grupo">
-                $for valor, texto in [('femenil', 'Femenil'), ('varonil', 'Varonil')]:
-                    $if filtros.rama == valor:
-                        <a class="sel" href="$ruta('lista_alumnos')?rama=$valor&estado=$filtros.estado">$texto</a>
-                    $else:
-                        <a href="$ruta('lista_alumnos')?rama=$valor&estado=$filtros.estado">$texto</a>
-            </div>
-
-            <div class="grupo">
-                $for valor, texto in [('todos', 'Todos'), ('activos', 'Activos'), ('posible_baja', 'Posible baja'), ('baja', 'Baja')]:
-                    $if filtros.estado == valor:
-                        <a class="sel" href="$ruta('lista_alumnos')?rama=$filtros.rama&estado=$valor">$texto</a>
-                    $else:
-                        <a href="$ruta('lista_alumnos')?rama=$filtros.rama&estado=$valor">$texto</a>
-            </div>
+        <form id="form-filtros" method="GET" action="$ruta('lista_alumnos')" class="filtros">
+            <input type="search" name="buscar" value="$filtros.get('buscar', '')" placeholder="Buscar por nombre o matrícula">
 
             $if rol == 'coordinacion':
+                <div class="grupo">
+                    <select name="taller" class="$('sel' if filtros.get('taller') else '')" onchange="this.form.submit()">
+                        <option value="">Taller</option>
+                        $for t in catalogos.get('talleres', []):
+                            $if filtros.get('taller') == t:
+                                <option value="$t" selected>$t</option>
+                            $else:
+                                <option value="$t">$t</option>
+                    </select>
+
+                    <select name="periodo" class="$('sel' if filtros.get('periodo') else '')" onchange="this.form.submit()">
+                        <option value="">Periodo</option>
+                        $for p in catalogos.get('periodos', []):
+                            $if filtros.get('periodo') == p:
+                                <option value="$p" selected>$p</option>
+                            $else:
+                                <option value="$p">$p</option>
+                    </select>
+
+                    <select name="turno" class="$('sel' if filtros.get('turno') else '')" onchange="this.form.submit()">
+                        <option value="">Turno</option>
+                        $for tu in catalogos.get('turnos', []):
+                            $if filtros.get('turno') == tu:
+                                <option value="$tu" selected>$tu</option>
+                            $else:
+                                <option value="$tu">$tu</option>
+                    </select>
+
+                    <select name="anio" class="$('sel' if filtros.get('anio') else '')" onchange="this.form.submit()">
+                        <option value="">Año</option>
+                        $for an in catalogos.get('anios', []):
+                            $if filtros.get('anio') == an:
+                                <option value="$an" selected>$an</option>
+                            $else:
+                                <option value="$an">$an</option>
+                    </select>
+                </div>
+            $else:
+                <div class="grupo">
+                    <input type="hidden" name="rama" id="input-rama" value="$filtros.get('rama', '')">
+                    <button type="button" class="$('sel' if filtros.get('rama') == 'femenil' else '')" onclick="filtrarRama('femenil')">Femenil</button>
+                    <button type="button" class="$('sel' if filtros.get('rama') == 'varonil' else '')" onclick="filtrarRama('varonil')">Varonil</button>
+                </div>
+
+            <div class="grupo">
+                <input type="hidden" name="estado" id="input-estado" value="$filtros.get('estado', '')">
+                <button type="button" class="$('sel' if filtros.get('estado', '') == '' else '')" onclick="filtrarEstado('')">Todos</button>
+                <button type="button" class="$('sel' if filtros.get('estado') == 'activos' else '')" onclick="filtrarEstado('activos')">Activos</button>
+                <button type="button" class="$('sel' if filtros.get('estado') == 'posible_baja' else '')" onclick="filtrarEstado('posible_baja')">Posible baja</button>
+                <button type="button" class="$('sel' if filtros.get('estado') == 'baja' else '')" onclick="filtrarEstado('baja')">Baja</button>
+            </div>
+
+            $if rol == 'coordinacion' or rol == 'entrenador':
                 <a class="boton boton-verde" href="$ruta('insertar_alumno')">+ Agregar alumno</a>
-                <a class="boton boton-azul" href="$ruta('insertar_profesor')">+ Profesor</a>
-                <a class="boton boton-blanco" href="$ruta('lista_profesores')">Ver profesores</a>
         </form>
 
         <table class="tabla">
@@ -65,63 +109,73 @@ $ rol = web.config.sesion.get('rol', '')
                     <th>NÚM.</th>
                     <th>ASISTENCIA</th>
                     <th>ESTADO</th>
-                    $if rol in ['entrenador', 'coordinacion']:
-                        <th></th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
-                $for alumno in lista:
+                $if not alumnos:
                     <tr>
-                        <td>
-                            <div class="jugador">
-                                <img src="/static/fotos/$alumno['foto']" onerror="this.onerror=null; this.src='/static/fotos/default.png';" alt="Foto de $alumno['nombre']">
-                                <div><b>$alumno['nombre']</b><small>$alumno['matricula']</small></div>
-                            </div>
-                        </td>
-                        <td>$alumno['carrera']</td>
-                        <td>$alumno['cuatrimestre']°</td>
-                        <td>$(alumno.get('posicion') or '—').capitalize()</td>
-                        <td class="numero">
-                            $if alumno.get('numero_playera') is not None:
-                                #$alumno['numero_playera']
-                            $else:
-                                —
-                        </td>
-                        <td>
-                            $if alumno['cumple_asistencia']:
-                                <span class="barra-asist"><span data-porcentaje="$alumno['porcentaje']"></span></span>
-                            $else:
-                                <span class="barra-asist"><span class="baja" data-porcentaje="$alumno['porcentaje']"></span></span>
-                            <b>$alumno['porcentaje']%</b>
-                        </td>
-                        <td>
-                            $if alumno['situacion'] == 'activo':
-                                <span class="etiqueta et-activo">Activo</span>
-                            $elif alumno['situacion'] == 'posible baja':
-                                <span class="etiqueta et-posible">Posible baja</span>
-                            $else:
-                                <span class="etiqueta et-baja">Baja</span>
-                        </td>
-                        $if rol in ['entrenador', 'coordinacion']:
-                            <td class="acciones-fila">
-                                <a class="accion" href="$ruta('editar_alumno', alumno['id_hash'])">Editar</a>
-                                $if rol == 'entrenador':
-                                    $if alumno['estado'] == 'activo':
-                                        <a class="accion texto-rojo" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Dar de baja</a>
-                                    $else:
-                                        <a class="accion texto-verde" href="$ruta('cambiar_estado_alumno', alumno['id_hash'])">Reactivar</a>
-                            </td>
+                        <td colspan="8" class="vacio">No se encontraron alumnos con los filtros seleccionados.</td>
                     </tr>
+                $else:
+                    $for alumno in alumnos:
+                        $ porcentaje = alumno.get('asist_num', 100)
+                        $ estado_fmt = alumno.get('estado_fmt', 'activo')
+                        <tr>
+                            <td>
+                                <div class="jugador">
+                                    <img src="$alumno.get('foto', '/static/fotos/default.png')" alt="Foto">
+                                    <div>
+                                        <b>$alumno.get('nombre', '')</b>
+                                        <small>$alumno.get('matricula', '')</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>$alumno.get('carrera', '')</td>
+                            <td>$alumno.get('cuatri_fmt', '—')</td>
+                            <td>$alumno.get('pos_fmt', '—')</td>
+                            <td class="numero">$alumno.get('num_fmt', '—')</td>
+                            <td>
+                                <span class="barra-asist">
+                                    <span class="$('baja' if porcentaje < 80 else '')" data-ancho="$porcentaje"></span>
+                                </span>
+                                <b>$(porcentaje)%</b>
+                            </td>
+                            <td>
+                                $if estado_fmt == 'baja':
+                                    <span class="etiqueta et-baja">Baja</span>
+                                $elif estado_fmt == 'posible_baja':
+                                    <span class="etiqueta et-posible">Posible baja</span>
+                                $else:
+                                    <span class="etiqueta et-activo">Activo</span>
+                            </td>
+                            <td class="derecha">
+                                <a class="accion" href="$ruta('editar_alumno', alumno.get('id_edit', ''))">Editar</a>
+                            </td>
+                        </tr>
             </tbody>
         </table>
-
-        $if lista == []:
-            <p class="vacio">No hay alumnos con estos filtros.</p>
     </article>
 </section>
 
 <script>
-    document.querySelectorAll('.barra-asist span[data-porcentaje]').forEach(function (barra) {
-        barra.style.width = barra.getAttribute('data-porcentaje') + '%';
+    document.querySelectorAll('.barra-asist span[data-ancho]').forEach(function (barra) {
+        barra.style.width = barra.getAttribute('data-ancho') + '%';
     });
+
+    function filtrarEstado(estado) {
+        var input = document.getElementById('input-estado');
+        if (input) {
+            input.value = estado;
+            document.getElementById('form-filtros').submit();
+        }
+    }
+
+    function filtrarRama(rama) {
+        var input = document.getElementById('input-rama');
+        if (input) {
+            input.value = (input.value === rama) ? '' : rama;
+            document.getElementById('form-filtros').submit();
+        }
+    }
 </script>
